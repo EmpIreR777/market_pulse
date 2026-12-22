@@ -7,7 +7,7 @@
 
 - [x] **Epic 0 — Подготовка** (ветка `feature/epic-0-podgotovka`)
 - [x] **Epic 1 — Инфраструктура** (ветка `feature/epic-1-infrastructure`)
-- [ ] **Epic 2 — БД** (ветка `feature/epic-2-db`)
+- [x] **Epic 2 — БД** (ветка `feature/epic-2-db`)
 - [ ] **Epic 3 — Бекенд: структура проекта** (ветка `feature/epic-3-backend-structure`)
 - [ ] **Epic 4 — FIFO и бизнес-логика** (ветка `feature/epic-4-fifo`)
 - [ ] **Epic 5 — API** (ветка `feature/epic-5-api`)
