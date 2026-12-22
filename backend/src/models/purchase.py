@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Numeric, String
+from sqlalchemy import DateTime, ForeignKey, Index, Numeric, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -24,3 +24,7 @@ class Purchase(TimestampMixin, Base):
     external_id: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
 
     product = relationship('Product', lazy='selectin')
+
+    __table_args__ = (
+        Index('ix_purchases_product_id_purchase_date', 'product_id', 'purchase_date'),
+    )

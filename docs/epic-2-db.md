@@ -17,8 +17,8 @@
   - [x] `expenses(id, sale_id, marketplace, product_id, commission, logistics, advertising, external_id unique, created_at)`
   - [x] `inventory_lots(id, purchase_id, product_id, qty_initial, qty_remaining, unit_price, purchase_date)`
   - [x] `sale_lot_consumptions(id, sale_id, lot_id, qty, unit_price, cost)`
-- [ ] 2. Индексы: `purchases(product_id, purchase_date)`, `sales(product_id, sale_date)`, `sales(marketplace, sale_date)`, `expenses(sale_id)`.
-- [ ] 3. `seed.sql` — данные из ТЗ (применяется скриптом `apply_seed.py`, не через Alembic).
+- [x] 2. Индексы: `purchases(product_id, purchase_date)`, `sales(product_id, sale_date)`, `sales(marketplace, sale_date)`, `expenses(sale_id)`.
+- [ ] 3. `seed.sql` — данные из ТЗ (применяется скриптом `apply_seed.py` вручную после миграции, не через Alembic).
 - [x] 4. `updated_at` + `external_id unique` — задел под ретро-изменения и идемпотентность.
 
 ### Критерии
