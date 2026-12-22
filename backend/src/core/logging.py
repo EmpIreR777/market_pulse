@@ -41,31 +41,13 @@ class JSONFormatter(logging.Formatter):
 
 
 def setup_logging() -> None:
-    """Настроить корневой логгер: JSON в stdout, уровень из settings.LOG_LEVEL."""
+    """Настроить корневой логгер: JSON в stdout, уровень INFO."""
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JSONFormatter())
 
     root = logging.getLogger()
     root.handlers = [handler]
-    root.setLevel(settings.LOG_LEVEL.upper())
+    root.setLevel(logging.INFO)
 
-    # SQL-запросы SQLAlchemy шумят на INFO — поднимаем до WARNING, если это не DEBUG-режим.
-    logging.getLogger('sqlalchemy.engine').setLevel(
-        logging.DEBUG if root.level == logging.DEBUG else logging.WARNING,
-    )
-
-    if settings.SENTRY_DSN:
-        _setup_sentry()
-
-
-def _setup_sentry() -> None:
-    import sentry_sdk
-    from sentry_sdk.integrations.logging import LoggingIntegration
-
-    sentry_sdk.init(
-        dsn=settings.SENTRY_DSN,
-        # FastAPI/Starlette включатся автоматически (auto-enabling); logging перехватываем явно.
-        integrations=[LoggingIntegration(level=logging.INFO, event_level=logging.WARNING)],
-        traces_sample_rate=0.1,
-        send_default_pii=False,
-    )
+    # SQL-запросы SQLAlchemy шумят на INFO — поднимаем до WARNING.
+    logging.getLogger('sqlalchemy.engine').setLevel(logging.WARNING)
