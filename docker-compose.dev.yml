@@ -1,5 +1,5 @@
 x-backend-common: &backend-common
-  image: here_listen-backend:latest
+  image: market_pulse-backend:latest
   env_file:
     - .env.dev
   volumes:
@@ -7,7 +7,7 @@ x-backend-common: &backend-common
   networks:
     - app-network
   depends_on:
-    backend-db:
+    market_pulse-db:
       condition: service_healthy
 
 services:
@@ -16,71 +16,21 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: here_listen-backend
+    container_name: market_pulse-backend
     command: ["uvicorn", "src.app:app", "--host", "0.0.0.0", "--reload", "--port", "8000"]
     ports:
       - "8000:8000"
 
-  celery-worker:
-    <<: *backend-common
-    container_name: here_listen-celery-worker
-    # Celery-приложение появится в Эпике 4 (src/tasks/celery_app.py).
-    # До тех пор воркер падает при старте — это ожидаемо, поэтому restart отключён.
-    command: ["celery", "-A", "src.tasks.celery_app", "worker", "--loglevel=info"]
-    depends_on:
-      backend-db:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    restart: "no"
-
-  backend-db:
-    image: postgres:latest
-    container_name: here_listen-db
+  market_pulse-db:
+    image: postgres:16-alpine
+    container_name: market_pulse-db
     ports:
       - "5432:5432"
     env_file: ".env.dev"
     volumes:
-      - backend-db-volume:/var/lib/postgresql
+      - market_pulse-db-volume:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    networks:
-      - app-network
-
-  rabbitmq:
-    image: rabbitmq:3-management
-    container_name: here_listen-rabbitmq
-    environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
-    ports:
-      - "5672:5672"    # AMQP
-      - "15672:15672"  # UI управления
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
-    networks:
-      - app-network
-
-  redis:
-    image: redis:7
-    container_name: here_listen-redis
-    command: ["redis-server", "--appendonly", "yes"]
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -91,18 +41,15 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: here_listen-frontend
+    container_name: market_pulse-frontend
     ports:
       - "3000:3000"
     networks:
       - app-network
 
 volumes:
-  backend-db-volume:
-  rabbitmq_data:
-  redis_data:
+  market_pulse-db-volume:
 
 networks:
   app-network:
     driver: bridge
-

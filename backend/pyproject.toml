@@ -1,7 +1,7 @@
 [project]
-name = "here_listen"
+name = "market_pulse"
 version = "0.1.0"
-description = "Бэкенд сервиса here_listen."
+description = "Бэкенд сервиса market_pulse."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
@@ -12,8 +12,6 @@ dependencies = [
     "psycopg2-binary>=2.9.12",
     "pydantic>=2.12.5",
     "pydantic-settings>=2.14.2",
-    "redis>=5.2.0",
-    "sentry-sdk[fastapi]>=2.71.0",
     "sqlalchemy>=2.0.48",
     "uvicorn>=0.42.0",
 ]
