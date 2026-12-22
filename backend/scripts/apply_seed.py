@@ -18,7 +18,7 @@ SEED_PATH = Path(__file__).resolve().parent.parent / 'scripts' / 'seed.sql'
 
 def apply_seed() -> None:
     """Выполняет seed.sql в БД с помощью sync-движка psycopg2."""
-    sync_url = settings.SQLALCHEMY_SYNC_DB_URL
+    sync_url = settings.SQLALCHEMY_SYNC_DB_URL.replace('+psycopg2', '')
     conn = psycopg2.connect(sync_url)
 
     try:
