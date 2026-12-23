@@ -54,4 +54,5 @@ class DetailItem(BaseModel):
 
 
 class DetailResponse(BaseModel):
+    product_name: str | None = None
     items: list[DetailItem]

@@ -10,6 +10,7 @@ export interface SaleCreate {
 export interface SaleResponse {
   id: string;
   product_id: string;
+  product_name: string;
   marketplace: string;
   sale_date: string;
   qty: number;

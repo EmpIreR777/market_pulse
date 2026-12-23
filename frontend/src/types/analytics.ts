@@ -48,5 +48,6 @@ export interface DetailItem {
 }
 
 export interface DetailResponse {
+  product_name: string | null;
   items: DetailItem[];
 }

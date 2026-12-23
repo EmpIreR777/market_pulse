@@ -68,8 +68,9 @@ export function InventoryTable({ className }: InventoryTableProps) {
             ) : (
               items.map((item) => (
                 <tr key={item.product_id} className="border-b-2 border-ink/10 hover:bg-paper">
-                  <td className="break-all px-3 py-3.5 font-mono text-xs font-bold text-ink/75">
-                    {item.product_name}
+                  <td className="px-3 py-3.5 text-center">
+                    <span className="block font-sans text-xs font-bold text-ink">{item.product_name}</span>
+                    <span className="mt-1 block font-mono text-[10px] text-ink/50">{item.product_id.slice(0, 8)}…</span>
                   </td>
                   <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatQuantity(item.qty_remaining)}

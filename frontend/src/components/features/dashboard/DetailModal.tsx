@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useDetail } from '@/hooks/useAnalytics';
-import { expensesService } from '@/services/expenses.service';
+import { listAllExpenses } from '@/services/expenses.service';
 import { formatDate, formatMoney, formatQuantity } from '@/lib/utils';
 import type { DetailItem } from '@/types/analytics';
 import type { ExpenseResponse } from '@/types/expense';
@@ -15,7 +15,6 @@ interface DetailModalProps {
   open: boolean;
   onClose: () => void;
   productId: string | null;
-  productName: string | null;
   from?: string | null;
   to?: string | null;
 }
@@ -28,7 +27,7 @@ function expensesForSale(expenses: ExpenseResponse[], saleId: string): ExpenseRe
   return expenses.filter((e) => e.sale_id === saleId);
 }
 
-export function DetailModal({ open, onClose, productId, productName, from, to }: DetailModalProps) {
+export function DetailModal({ open, onClose, productId, from, to }: DetailModalProps) {
   const { data, isLoading, isError } = useDetail(productId ?? '', from, to);
   const [expenses, setExpenses] = useState<ExpenseResponse[]>([]);
   const [expensesLoading, setExpensesLoading] = useState(false);
@@ -39,8 +38,8 @@ export function DetailModal({ open, onClose, productId, productName, from, to }:
     if (!productId) return;
     setExpensesLoading(true);
     try {
-      const list = await expensesService.list(from, to, 1, 100);
-      setExpenses(list.items);
+      const list = await listAllExpenses(from, to);
+      setExpenses(list);
     } finally {
       setExpensesLoading(false);
     }
@@ -65,9 +64,8 @@ export function DetailModal({ open, onClose, productId, productName, from, to }:
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
               Товар
             </p>
-            <p className="font-mono text-sm font-bold truncate max-w-xs">
-              {productName ?? shortId(productId ?? '')}
-            </p>
+            <p className="font-sans text-sm font-bold truncate max-w-xs">{data?.product_name || shortId(productId)}</p>
+            <p className="break-all font-mono text-[10px] text-ink/50">{productId}</p>
           </div>
 
           {isError && (

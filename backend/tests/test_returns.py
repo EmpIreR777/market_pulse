@@ -27,4 +27,5 @@ async def test_list_returns_includes_related_sale(uow, test_product) -> None:
     assert result.total == 1
     assert result.items[0].sale_id == sale.id
     assert result.items[0].sale.id == sale.id
+    assert result.items[0].sale.product_name == test_product.name
     assert result.items[0].return_date == return_date

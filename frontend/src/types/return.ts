@@ -1,6 +1,7 @@
 export interface ReturnedSale {
   id: string;
   product_id: string;
+  product_name: string;
   marketplace: string;
   sale_date: string;
   qty: number;

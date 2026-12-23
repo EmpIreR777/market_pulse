@@ -114,6 +114,7 @@ async def test_product_analytics(uow) -> None:
     assert pb['revenue'] == 2000
     assert pb['cost'] == 1000
     assert pb['profit'] == 1000
+    assert pb['product_name'] == 'Product B'
 
     product_c = await uow.products.get_by_name('Product C')
     assert product_c is not None
@@ -147,6 +148,7 @@ async def test_inventory(uow) -> None:
     pa = next(r for r in result if str(r['product_id']) == str(product_a.id))
     assert pa['qty_remaining'] == 14
     assert pa['cost'] == 2800
+    assert pa['product_name'] == 'Product A'
 
 
 async def test_detail(uow) -> None:
@@ -216,8 +218,10 @@ async def test_marketplace_analytics_with_date_filter(uow) -> None:
 
 
 async def test_product_analytics_page_returns_only_requested_page(uow) -> None:
+    product_names: dict[str, str] = {}
     for index in range(11):
         product = await uow.products.create(name=f'Page Product {index}')
+        product_names[str(product.id)] = product.name
         await uow.sales.create(
             product_id=product.id,
             marketplace='wb',
@@ -236,6 +240,8 @@ async def test_product_analytics_page_returns_only_requested_page(uow) -> None:
     assert second_page['page'] == 2
     assert len(second_page['items']) == 1
     assert first_page['items'][0]['product_id'] != second_page['items'][0]['product_id']
+    first_item = first_page['items'][0]
+    assert first_item['product_name'] == product_names[first_item['product_id']]
 
 
 async def test_detail_with_date_filter(uow) -> None:

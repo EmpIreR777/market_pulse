@@ -10,7 +10,7 @@ import { cn, formatDate, formatMoney, formatQuantity } from '@/lib/utils';
 import type { ReturnResponse } from '@/types/return';
 
 const PAGE_SIZE = 10;
-const COLUMNS = ['Дата возврата', 'ID продажи', 'Площадка', 'ID товара', 'Количество, шт.', 'Цена за шт., ₽', 'Причина', 'Внешний ID'];
+const COLUMNS = ['Дата возврата', 'ID продажи', 'Площадка', 'Товар', 'Количество, шт.', 'Цена за шт., ₽', 'Причина', 'Внешний ID'];
 
 function shortId(id: string): string {
   return `${id.slice(0, 8)}…`;
@@ -67,7 +67,10 @@ export function ReturnsTable({ className }: { className?: string }) {
                 <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{formatDate(item.return_date)}</td>
                 <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{shortId(item.sale_id)}</td>
                 <td className="px-4 py-3.5 font-mono text-xs font-bold uppercase text-ink/75">{item.sale.marketplace}</td>
-                <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{shortId(item.sale.product_id)}</td>
+                <td className="px-3 py-3.5 text-center">
+                  <span className="block font-sans text-xs font-bold text-ink">{item.sale.product_name}</span>
+                  <span className="mt-1 block font-mono text-[10px] text-ink/50">{shortId(item.sale.product_id)}</span>
+                </td>
                 <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">{formatQuantity(item.qty)}</td>
                 <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{formatMoney(item.sale.unit_price)}</td>
                 <td className="max-w-[200px] truncate px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{item.reason}</td>

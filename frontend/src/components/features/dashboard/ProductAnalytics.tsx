@@ -31,6 +31,10 @@ const COLUMN_LABELS: Record<ProductColumn, string> = {
 
 const PAGE_SIZE = 10;
 
+function shortId(id: string): string {
+  return `${id.slice(0, 8)}…`;
+}
+
 export function ProductAnalytics({ className }: { className?: string }) {
   const { from, to } = useDateFilter();
   const [page, setPage] = useState(1);
@@ -90,8 +94,9 @@ export function ProductAnalytics({ className }: { className?: string }) {
             ) : (
               items.map((item) => (
                 <tr key={item.product_id} className="border-b-2 border-ink/10 hover:bg-paper">
-                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 break-all">
-                    {item.product_name}
+                  <td className="px-3 py-3.5 text-center">
+                    <span className="block font-sans text-xs font-bold text-ink">{item.product_name}</span>
+                    <span className="mt-1 block font-mono text-[10px] text-ink/50">{shortId(item.product_id)}</span>
                   </td>
                   <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatMoney(item.revenue)}

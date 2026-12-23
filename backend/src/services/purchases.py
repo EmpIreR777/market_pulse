@@ -35,6 +35,7 @@ async def create_purchase(
         price=price,
         external_id=external_id,
     )
+    purchase.product = product_result
 
     assert uow.inventory_lots is not None
     await uow.inventory_lots.create(

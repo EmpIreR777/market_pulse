@@ -136,8 +136,9 @@ export function PurchasesTable({ className }: { className?: string }) {
                   <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatDate(item.purchase_date)}
                   </td>
-                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
-                    {shortId(item.product_id)}
+                  <td className="px-3 py-3.5 text-center">
+                    <span className="block font-sans text-xs font-bold text-ink">{item.product_name}</span>
+                    <span className="mt-1 block font-mono text-[10px] text-ink/50">{shortId(item.product_id)}</span>
                   </td>
                   <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatQuantity(item.qty)}

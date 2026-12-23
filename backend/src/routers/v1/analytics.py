@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
@@ -71,10 +72,15 @@ async def inventory(
 
 @router.get('/detail', response_model=DetailResponse)
 async def detail(
-    product_id: str = Query(...),
+    product_id: UUID = Query(...),
     from_date: datetime | None = Query(None, alias='from'),
     to_date: datetime | None = Query(None, alias='to'),
     uow: UnitOfWork = Depends(get_uow_dep),
 ) -> DetailResponse:
-    data = await get_detail(product_id, from_date, to_date, uow)
-    return DetailResponse(items=[DetailItem(**item) for item in data])
+    data = await get_detail(str(product_id), from_date, to_date, uow)
+    assert uow.products is not None
+    product = await uow.products.get(product_id)
+    return DetailResponse(
+        product_name=product.name if product is not None else None,
+        items=[DetailItem(**item) for item in data],
+    )

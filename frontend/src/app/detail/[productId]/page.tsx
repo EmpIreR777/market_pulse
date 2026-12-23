@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Header } from '@/components/layout/Header';
 import { Spinner } from '@/components/ui/Spinner';
 import { useDetail } from '@/hooks/useAnalytics';
-import { expensesService } from '@/services/expenses.service';
+import { listAllExpenses } from '@/services/expenses.service';
 import { formatDate, formatMoney, formatQuantity } from '@/lib/utils';
 import type { DetailItem } from '@/types/analytics';
 import type { ExpenseResponse } from '@/types/expense';
@@ -36,8 +36,8 @@ export default function DetailPage() {
     const loadExpenses = async () => {
       setExpensesLoading(true);
       try {
-        const list = await expensesService.list(from, to, 1, 200);
-        setExpenses(list.items);
+        const list = await listAllExpenses(from, to);
+        setExpenses(list);
       } finally {
         setExpensesLoading(false);
       }
@@ -72,7 +72,8 @@ export default function DetailPage() {
           <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
             Товар
           </h2>
-          <p className="font-mono text-sm font-bold mt-1">{shortId(productId)}</p>
+          <p className="font-sans text-sm font-bold mt-1">{data?.product_name || shortId(productId)}</p>
+          <p className="break-all font-mono text-[10px] text-paper/60 mt-1">{productId}</p>
         </div>
 
         {isError && (

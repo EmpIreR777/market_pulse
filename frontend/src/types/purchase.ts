@@ -9,6 +9,7 @@ export interface PurchaseCreate {
 export interface PurchaseResponse {
   id: string;
   product_id: string;
+  product_name: string;
   purchase_date: string;
   qty: number;
   price: number;

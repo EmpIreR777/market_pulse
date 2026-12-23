@@ -90,7 +90,7 @@ export function KpiCards({ summary, inventoryCost, loading }: KpiCardsProps) {
     <section className="overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-brutal">
       <div className="border-b-2 border-ink bg-ink text-paper px-4 py-3">
         <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-          Ключевые показатели
+          KPI
         </h2>
       </div>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 lg:grid-cols-3 p-5">

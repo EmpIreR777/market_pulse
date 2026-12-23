@@ -13,6 +13,7 @@ export interface ExpenseResponse {
   sale_id: string;
   marketplace: string;
   product_id: string;
+  product_name: string;
   commission: number;
   logistics: number;
   advertising: number;

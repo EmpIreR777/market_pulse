@@ -39,6 +39,7 @@ async def create_sale(
         unit_price=unit_price,
         external_id=external_id,
     )
+    sale.product = product_result
 
     consumptions = await consume_fifo(product_id, qty, uow)
     await create_sale_lot_consumptions(str(sale.id), consumptions, uow)

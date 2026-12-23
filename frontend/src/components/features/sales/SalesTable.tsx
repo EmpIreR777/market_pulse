@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { formatDate, formatMoney, formatQuantity } from '@/lib/utils';
 import type { SaleResponse } from '@/types/sale';
 
-const COLUMNS = ['Дата', 'Площадка', 'ID продажи', 'ID товара', 'Количество, шт.', 'Цена за шт., ₽', 'Выручка, ₽', 'Внешний ID', 'Действия'];
+const COLUMNS = ['Дата', 'Площадка', 'ID продажи', 'Товар', 'Количество, шт.', 'Цена за шт., ₽', 'Выручка, ₽', 'Внешний ID', 'Действия'];
 
 const INITIAL_FORM = {
   product_id: '',
@@ -23,6 +23,10 @@ const INITIAL_FORM = {
   unit_price: '',
   external_id: '',
 };
+
+function shortId(id: string): string {
+  return `${id.slice(0, 8)}…`;
+}
 
 interface SalesTableProps {
   className?: string;
@@ -146,8 +150,9 @@ export function SalesTable({ className }: SalesTableProps) {
                   <td className="break-all px-3 py-3.5 font-mono text-xs font-bold text-ink/75">
                     {item.id}
                   </td>
-                  <td className="break-all px-3 py-3.5 font-mono text-xs font-bold text-ink/75">
-                    {item.product_id}
+                  <td className="px-3 py-3.5 text-center">
+                    <span className="block font-sans text-xs font-bold text-ink">{item.product_name}</span>
+                    <span className="mt-1 block font-mono text-[10px] text-ink/50">{shortId(item.product_id)}</span>
                   </td>
                   <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatQuantity(item.qty)}

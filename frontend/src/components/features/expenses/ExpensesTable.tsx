@@ -20,7 +20,7 @@ const INITIAL_FORM = {
   advertising: '',
   external_id: '',
 };
-const COLUMNS = ['Создан', 'ID продажи', 'Площадка', 'ID товара', 'Комиссия, ₽', 'Логистика, ₽', 'Реклама, ₽', 'Внешний ID'];
+const COLUMNS = ['Создан', 'ID продажи', 'Площадка', 'Товар', 'Комиссия, ₽', 'Логистика, ₽', 'Реклама, ₽', 'Внешний ID'];
 
 function shortId(id: string): string {
   return `${id.slice(0, 8)}…`;
@@ -128,7 +128,10 @@ export function ExpensesTable({ className }: { className?: string }) {
                 <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{formatDate(item.created_at)}</td>
                 <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{shortId(item.sale_id)}</td>
                 <td className="px-4 py-3.5 font-mono text-xs font-bold uppercase text-ink/75">{item.marketplace}</td>
-                <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{shortId(item.product_id)}</td>
+                <td className="px-3 py-3.5 text-center">
+                  <span className="block font-sans text-xs font-bold text-ink">{item.product_name}</span>
+                  <span className="mt-1 block font-mono text-[10px] text-ink/50">{shortId(item.product_id)}</span>
+                </td>
                 <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{formatMoney(item.commission)}</td>
                 <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{formatMoney(item.logistics)}</td>
                 <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-bold text-ink/75">{formatMoney(item.advertising)}</td>
