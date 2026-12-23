@@ -2,7 +2,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query
 
-from src.core.exceptions import AlreadyExistsError, NotFoundError
+from src.core.exceptions import AlreadyExistsError, NotFoundError, ValidationError
 from src.models.sale import Sale
 from src.routers.deps import get_uow_dep
 from src.schemas import ExpenseCreate, ExpenseList, ExpenseResponse
@@ -26,6 +26,13 @@ async def create_expense_endpoint(
     if sale is None:
         raise NotFoundError(f'Продажа {payload.sale_id} не найдена')
 
+    assert uow.products is not None
+    product = await uow.products.get(payload.product_id)
+    if product is None:
+        raise NotFoundError(f'Товар {payload.product_id} не найден')
+    if sale.product_id != payload.product_id or sale.marketplace != payload.marketplace:
+        raise ValidationError('Товар и площадка расхода должны совпадать с продажей')
+
     assert uow.expenses is not None
     expense = await uow.expenses.create(
         sale_id=payload.sale_id,
@@ -36,6 +43,8 @@ async def create_expense_endpoint(
         advertising=payload.advertising,
         external_id=payload.external_id,
     )
+    expense.product = product
+    expense.sale = sale
 
     await uow.commit()
     return ExpenseResponse.model_validate(expense)
@@ -50,16 +59,15 @@ async def list_expenses(
     uow: UnitOfWork = Depends(get_uow_dep),
 ) -> ExpenseList:
     assert uow.expenses is not None
-    result = await uow.expenses.get_multi_paginated(
+    result = await uow.expenses.get_multi_by_sale_period(
         page=page,
         page_size=page_size,
         from_date=from_date,
         to_date=to_date,
-        date_column='created_at',
     )
     return ExpenseList(
         items=[ExpenseResponse.model_validate(item) for item in result['items']],
-        total=result['total'],
-        page=result['page'],
-        page_size=result['page_size'],
+        total=int(result['total']),
+        page=int(result['page']),
+        page_size=int(result['page_size']),
     )
