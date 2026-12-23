@@ -10,7 +10,6 @@ from src.core.config import settings
 from src.core.db import engine
 from src.core.exception_handlers import register_exception_handlers
 from src.core.logging import setup_logging
-from src.core.middleware import RequestContextMiddleware
 from src.routers import router as api_router
 
 setup_logging()
@@ -40,8 +39,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS добавляем первым, RequestContextMiddleware вторым → он оказывается внешним
-# (как в исходном варианте с @app.middleware) и оборачивает обработку целиком.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
@@ -49,7 +46,6 @@ app.add_middleware(
     allow_methods=['*'],
     allow_headers=['*'],
 )
-app.add_middleware(RequestContextMiddleware)
 
 register_exception_handlers(app)
 

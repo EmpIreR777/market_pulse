@@ -23,7 +23,15 @@ backend/src/
 │   ├── expense.py
 │   ├── inventory_lot.py
 │   └── sale_lot_consumption.py
-├── schemas.py
+├── schemas/
+│   ├── __init__.py
+│   ├── analytics.py
+│   ├── expense.py
+│   ├── inventory_lot.py
+│   ├── product.py
+│   ├── purchase.py
+│   ├── sale.py
+│   └── sale_lot_consumption.py
 ├── repositories/
 │   ├── base.py
 │   ├── products.py
@@ -38,11 +46,16 @@ backend/src/
 │   ├── purchases.py
 │   ├── sales.py
 │   └── analytics.py
-└── routers/
-    ├── purchases.py
-    ├── sales.py
-    ├── expenses.py
-    └── analytics.py
+├── routers/
+│   ├── __init__.py
+│   ├── deps.py
+│   ├── health.py
+│   └── v1/
+│       ├── __init__.py
+│       ├── analytics.py
+│       ├── expenses.py
+│       ├── purchases.py
+│       └── sales.py
 ```
 
 ### Задачи
@@ -54,8 +67,8 @@ backend/src/
 - [ ] 5. `services/purchases.py` — добавление поступления.
 - [ ] 6. `services/sales.py` — добавление продажи.
 - [ ] 7. `services/analytics.py` — 5 методов аналитики.
-- [ ] 8. `schemas.py` — Pydantic-схемы для всех эндпоинтов.
-- [ ] 9. `routers/*.py` — эндпоинты, вызывают сервисы через UoW.
+- [ ] 8. `schemas/` — Pydantic-схемы для всех эндпоинтов (файлы по сущностям).
+- [ ] 9. `routers/v1/*.py` — эндпоинты v1, вызывают сервисы через UoW.
 
 ### Критерии готовности
 
