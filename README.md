@@ -143,3 +143,9 @@ docker compose -f docker-compose.dev.yml exec backend bash -c "PYTHONPATH=/backe
 make down          # остановить контейнеры
 make clean         # остановить и удалить volumen БД
 ```
+
+## Единство кодовой базы и CI
+
+Проект ведётся в одной кодовой базе (monorepo): бэкенд, фронтенд, инфраструктура, документация и тесты в одном репозитории. При загрузке контейнера бэкенда (`entrypoint.sh`) выполняются Alembic-миграции (`alembic upgrade head`) и автоматическая загрузка тестовых сид-данных (`backend/scripts/apply_seed.py`), после чего приложение готово к работе без дополнительных ручных шагов.
+
+CI- проверки на каждый PR: `make lint` (ruff), `make mypy` (strict), `uv run pytest`, применение и откат Alembic-миграций, сборка Docker-образа и health-check контейнеров.
