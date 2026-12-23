@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any, Generic, TypeVar
 
 from sqlalchemy import func, select
@@ -27,13 +28,28 @@ class BaseRepository(Generic[ModelType]):  # noqa: UP046
         self,
         page: int = 1,
         page_size: int = 100,
+        from_date: datetime | None = None,
+        to_date: datetime | None = None,
+        date_column: str | None = None,
     ) -> dict[str, Any]:
         offset = (page - 1) * page_size
-        result = await self.session.execute(
-            select(self.model).offset(offset).limit(page_size),
-        )
+        stmt = select(self.model)
+        if date_column is not None:
+            column = getattr(self.model, date_column)
+            if from_date is not None:
+                stmt = stmt.where(column >= from_date)
+            if to_date is not None:
+                stmt = stmt.where(column <= to_date)
+        result = await self.session.execute(stmt.offset(offset).limit(page_size))
         items = list(result.scalars().all())
-        total_result = await self.session.execute(select(func.count()).select_from(self.model))
+        total_stmt = select(func.count()).select_from(self.model)
+        if date_column is not None:
+            column = getattr(self.model, date_column)
+            if from_date is not None:
+                total_stmt = total_stmt.where(column >= from_date)
+            if to_date is not None:
+                total_stmt = total_stmt.where(column <= to_date)
+        total_result = await self.session.execute(total_stmt)
         total = total_result.scalar_one()
         return {
             'items': items,

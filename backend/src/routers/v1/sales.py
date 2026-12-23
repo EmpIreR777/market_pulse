@@ -39,6 +39,9 @@ async def list_sales(
     result = await uow.sales.get_multi_paginated(
         page=page,
         page_size=page_size,
+        from_date=from_date,
+        to_date=to_date,
+        date_column='sale_date',
     )
     return SaleList(
         items=[SaleResponse.model_validate(item) for item in result['items']],

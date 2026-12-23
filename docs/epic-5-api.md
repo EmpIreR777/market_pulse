@@ -16,7 +16,7 @@
 - [ ] 6. `GET /api/v1/analytics/marketplaces?from=&to=`
 - [ ] 7. `GET /api/v1/analytics/inventory`
 - [ ] 8. `GET /api/v1/analytics/detail?product_id=&from=&to=`
-- [ ] 9. `docs/reporting_query.sql` — один SQL-запрос для отчётности.
+- [ ] 9. `reporting_query.sql` — один SQL-запрос для отчётности (корень проекта).
 
 ### Критерии готовности
 
