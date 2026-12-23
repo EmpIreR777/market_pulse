@@ -34,7 +34,7 @@ lint:
 	uv run pre-commit run --all-files
 
 ruff:
-	uv run ruff check --fix && uv run ruff format .
+	uv run ruff check --fix --config ./backend/pyproject.toml --cache-dir ./backend/.ruff_cache && uv run ruff format --config ./backend/pyproject.toml --cache-dir ./backend/.ruff_cache .
 
 mypy:
 	uv run mypy src --cache-dir .mypy_cache

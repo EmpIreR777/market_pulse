@@ -12,7 +12,6 @@ from src.models.user import User, UserRole
 __all__ = [
     'Base',
     'CreatedMixin',
-    'TimestampMixin',
     'Expense',
     'InventoryLot',
     'MarketplaceSku',
@@ -21,6 +20,7 @@ __all__ = [
     'Return',
     'Sale',
     'SaleLotConsumption',
+    'TimestampMixin',
     'User',
     'UserRole',
 ]
