@@ -3,16 +3,16 @@
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { useInventory } from '@/hooks/useAnalytics';
-import { cn } from '@/lib/utils';
-import { formatDate, formatMoney, formatQuantity } from '@/lib/utils';
+import { cn, formatDate, formatMoney, formatQuantity } from '@/lib/utils';
 import type { InventoryItem } from '@/types/analytics';
 
 interface InventoryTableProps {
   className?: string;
+  asOfDate?: string | null;
 }
 
-export function InventoryTable({ className }: InventoryTableProps) {
-  const { data, isLoading, isError, refetch } = useInventory();
+export function InventoryTable({ className, asOfDate }: InventoryTableProps) {
+  const { data, isLoading, isError, refetch } = useInventory(asOfDate);
   const items: InventoryItem[] = data ?? [];
   const totalCost = items.reduce((sum, item) => sum + item.cost, 0);
 
@@ -97,7 +97,9 @@ export function InventoryTable({ className }: InventoryTableProps) {
       {!isLoading && items.length > 0 && (
         <div className="border-t-2 border-ink/10 px-4 py-3 flex items-center justify-between">
           <p className="font-mono text-[11px] font-bold uppercase text-ink/60">
-            Исправлено: {formatDate(new Date().toISOString())}
+            {asOfDate
+              ? `Остатки на: ${formatDate(`${asOfDate}T23:59:59`)}`
+              : `Обновлено: ${formatDate(new Date().toISOString())}`}
           </p>
           <Button variant="ghost" size="sm" onClick={() => void refetch()}>
             Обновить

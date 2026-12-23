@@ -2,9 +2,9 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query
 
-from src.routers.deps import get_uow_dep
+from src.routers.deps import get_sales_service, get_uow_dep
 from src.schemas import SaleCreate, SaleList, SaleResponse
-from src.services.sales import create_sale
+from src.services.sales import SalesService
 from src.uow import UnitOfWork
 
 router = APIRouter(prefix='/sales', tags=['sales'])
@@ -13,16 +13,16 @@ router = APIRouter(prefix='/sales', tags=['sales'])
 @router.post('/', response_model=SaleResponse)
 async def create_sale_endpoint(
     payload: SaleCreate,
+    service: SalesService = Depends(get_sales_service),
     uow: UnitOfWork = Depends(get_uow_dep),
 ) -> SaleResponse:
-    sale = await create_sale(
+    sale = await service.create_sale(
         product_id=str(payload.product_id),
         marketplace=payload.marketplace,
         sale_date=payload.sale_date,
         qty=payload.qty,
         unit_price=payload.unit_price,
         external_id=payload.external_id,
-        uow=uow,
     )
     return SaleResponse.model_validate(sale)
 

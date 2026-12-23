@@ -9,10 +9,17 @@ import type {
 } from '@/types/analytics';
 
 function dateParams(from?: string | null, to?: string | null) {
-  const endOfDay = to && /^\d{4}-\d{2}-\d{2}$/.test(to)
-    ? `${to}T23:59:59.999999`
-    : to;
-  return { from, to: endOfDay };
+  const toDateTime = (value: string | null | undefined, endOfDay: boolean) => {
+    if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+    const time = endOfDay ? '23:59:59.999999' : '00:00:00';
+    const localDateTime = new Date(`${value}T${endOfDay ? '23:59:59' : '00:00:00'}`);
+    const offsetMinutes = -localDateTime.getTimezoneOffset();
+    const sign = offsetMinutes >= 0 ? '+' : '-';
+    const hours = String(Math.floor(Math.abs(offsetMinutes) / 60)).padStart(2, '0');
+    const minutes = String(Math.abs(offsetMinutes) % 60).padStart(2, '0');
+    return `${value}T${time}${sign}${hours}:${minutes}`;
+  };
+  return { from: toDateTime(from, false), to: toDateTime(to, true) };
 }
 
 export const analyticsService = {
@@ -35,8 +42,12 @@ export const analyticsService = {
       })
       .then((r) => r.data),
 
-  inventory: () =>
-    apiClient.get<InventoryItem[]>('/analytics/inventory').then((r) => r.data),
+  inventory: (to?: string | null) =>
+    apiClient
+      .get<InventoryItem[]>('/analytics/inventory', {
+        params: { to: dateParams(undefined, to).to },
+      })
+      .then((r) => r.data),
 
   detail: (productId: string, from?: string | null, to?: string | null) =>
     apiClient

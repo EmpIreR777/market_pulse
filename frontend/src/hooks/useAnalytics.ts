@@ -9,7 +9,7 @@ export const ANALYTICS_QUERY_KEYS = {
     ['analytics', 'products', from, to, page] as const,
   marketplaces: (from: string | undefined, to: string | undefined) =>
     ['analytics', 'marketplaces', from, to] as const,
-  inventory: ['analytics', 'inventory'] as const,
+  inventory: (to: string | undefined) => ['analytics', 'inventory', to] as const,
   detail: (productId: string, from: string | undefined, to: string | undefined) =>
     ['analytics', 'detail', productId, from, to] as const,
 };
@@ -43,10 +43,10 @@ export function useMarketplaces(from?: string | null, to?: string | null) {
   });
 }
 
-export function useInventory() {
+export function useInventory(to?: string | null) {
   return useQuery({
-    queryKey: ANALYTICS_QUERY_KEYS.inventory,
-    queryFn: () => analyticsService.inventory(),
+    queryKey: ANALYTICS_QUERY_KEYS.inventory(to ?? undefined),
+    queryFn: () => analyticsService.inventory(to),
     staleTime: 1000 * 30,
   });
 }

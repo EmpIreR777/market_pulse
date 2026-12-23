@@ -1,8 +1,9 @@
+from datetime import UTC, datetime
 from io import BytesIO
 
 from openpyxl import load_workbook
 
-from src.services.reports import build_excel_report
+from src.services.reports import ReportService
 
 
 async def test_excel_report_contains_financial_summary_and_current_lot_inventory(
@@ -23,7 +24,8 @@ async def test_excel_report_contains_financial_summary_and_current_lot_inventory
     )
     await uow.commit()
 
-    content = await build_excel_report(None, None, uow)
+    service = ReportService(uow)
+    content = await service.build_excel_report(None, None)
     workbook = load_workbook(BytesIO(content), data_only=True)
 
     assert workbook.sheetnames == [
@@ -37,10 +39,7 @@ async def test_excel_report_contains_financial_summary_and_current_lot_inventory
         'Остатки по товарам',
         'Остатки по лотам',
     ]
-    summary = {
-        row[0]: row[1]
-        for row in workbook['Сводка'].iter_rows(min_row=2, values_only=True)
-    }
+    summary = {row[0]: row[1] for row in workbook['Сводка'].iter_rows(min_row=2, values_only=True)}
     assert summary['Выручка'] == 1000
     assert summary['Себестоимость'] == 500
     assert summary['Расходы'] == 60
@@ -50,3 +49,14 @@ async def test_excel_report_contains_financial_summary_and_current_lot_inventory
 
     sale = next(workbook['Продажи'].iter_rows(min_row=2, values_only=True))
     assert sale[6:12] == (1000, 500, 10, 20, 30, 440)
+
+    period_report = await service.build_excel_report(None, datetime(2024, 1, 1, 23, 59, 59, tzinfo=UTC))
+    period_workbook = load_workbook(BytesIO(period_report), data_only=True)
+    period_summary = {row[0]: row[1] for row in period_workbook['Сводка'].iter_rows(min_row=2, values_only=True)}
+    assert period_summary['Выручка'] == 0
+    assert period_summary['Количество товаров в остатках'] == 10
+    assert period_summary['Стоимость остатков'] == 1000
+    assert period_workbook['Продажи'].max_row == 1
+    assert period_workbook['Закупки'].max_row == 2
+    historical_lot = next(period_workbook['Остатки по лотам'].iter_rows(min_row=2, values_only=True))
+    assert historical_lot[5] == 10

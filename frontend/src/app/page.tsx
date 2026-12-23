@@ -8,15 +8,17 @@ import { ProductAnalytics } from '@/components/features/dashboard/ProductAnalyti
 import { MarketplaceAnalytics } from '@/components/features/dashboard/MarketplaceAnalytics';
 import { InventoryTable } from '@/components/features/dashboard/InventoryTable';
 import { useSummary, useInventory } from '@/hooks/useAnalytics';
+import { useDateFilter } from '@/hooks/useDateFilter';
 
 export const dynamic = 'force-dynamic';
 
 function PageContent() {
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const { from, to } = useDateFilter();
 
-  const { data: summary, isLoading: summaryLoading } = useSummary();
-  const { data: inventory, isLoading: inventoryLoading } = useInventory();
+  const { data: summary, isLoading: summaryLoading } = useSummary(from, to);
+  const { data: inventory, isLoading: inventoryLoading } = useInventory(to);
 
   return (
     <>
@@ -29,7 +31,7 @@ function PageContent() {
       </section>
 
       <Suspense fallback={<div className="mt-8 h-10 animate-pulse bg-paper-deep rounded-xl border-2 border-ink" />}>
-        <DateFilter />
+        <DateFilter showReportDownload />
       </Suspense>
 
       <div id="analytics" className="mt-10 scroll-mt-24 flex flex-col gap-10">
@@ -38,7 +40,7 @@ function PageContent() {
       </div>
 
       <section id="transactions" className="mt-10 scroll-mt-24">
-        <InventoryTable />
+        <InventoryTable asOfDate={to} />
       </section>
     </>
   );
