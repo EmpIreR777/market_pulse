@@ -74,20 +74,26 @@ market_pulse/
 ## Быстрый запуск
 
 ```bash
-# 1. Скопировать переменные окружения (если ещё не скопированы)
+# 1. Скопировать переменные окружения
 cp .env.example .env
 
-# 2. Поднять инфраструктуру
+Затем поднимите инфраструктуру одним из способов:
+
+Через Make:
+```bash
 make up
+```
 
-# 3. Применить миграции
-docker compose -f docker-compose.dev.yml exec backend alembic upgrade head
+Или напрямую через Docker Compose:
+```bash
+docker compose -f docker-compose.dev.yml up --build -d
+```
 
-# 4. Загрузить тестовые данные по ТЗ (задание №2)
+При запуске бэкенда `entrypoint.sh` автоматически применяет миграции и загружает тестовые данные по ТЗ (`backend/scripts/apply_seed.py`). Дополнительные шаги не нужны.
 
-Применяются автоматически после миграций через `entrypoint.sh` (скрипт `backend/scripts/apply_seed.py`).
+Открыть приложение:
 
-# 5. Открыть приложение
+```text
 # API:  http://localhost:8000/docs
 # Фронтенд: http://localhost:3000
 ```
