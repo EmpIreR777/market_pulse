@@ -43,4 +43,3 @@ class TimestampMixin(CreatedMixin):
         onupdate=func.now(),
         nullable=False,
     )
-
