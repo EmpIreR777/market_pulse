@@ -14,7 +14,7 @@ flowchart TD
 ```
 
 **Поток запроса:** `Client → routers → services → repositories → PostgreSQL`.
-- `routers` — валидация Pydantic-схем, вызов сервиса, HTTP-ответ. Без бизнес-логики и прямого SQL.
+- `routers` — валидация Pydantic schemas, вызов сервиса, HTTP-ответ. Без бизнес-логики и прямого SQL. Schemas (`schemas/`) описывают входные/выходные модели (`Create`, `Response`) и используются в `response_model`.
 - `services` — сценарии домена (FIFO, аналитика, отчёты). Не знают про HTTP, не импортируют `routers`.
 - `repositories` — только async-доступ к БД (`select()` в стиле SQLAlchemy 2.0). Без доменных правил.
 
