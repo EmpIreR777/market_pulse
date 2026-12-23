@@ -22,7 +22,7 @@ flowchart TD
 
 ```mermaid
 graph LR
-    subgraph app_network [app-network (bridge)]
+    subgraph app_network [app-network]
         db[(market_pulse-db<br/>postgres:16-alpine<br/>5432:5432)]
         api[market_pulse-api<br/>uvicorn src.app:app<br/>8000:8000]
         web[market_pulse-web<br/>Next.js / фронтенд<br/>3000:3000]
