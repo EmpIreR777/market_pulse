@@ -73,7 +73,9 @@ async def get_product_analytics(
     uow: UnitOfWork,
 ) -> list[dict[str, Any]]:
     """Аналитика по товарам: выручка, себестоимость, расходы, прибыль, маржинальность."""
-    items, _ = await _get_grouped_analytics(Sale.product_id, from_date, to_date, uow, None, None)
+    items, _ = await _get_grouped_analytics(
+        Sale.product_id, from_date, to_date, uow, None, None, include_product_name=True
+    )
     return items
 
 
@@ -83,7 +85,9 @@ async def get_marketplace_analytics(
     uow: UnitOfWork,
 ) -> list[dict[str, Any]]:
     """Аналитика по маркетплейсам: выручка, себестоимость, расходы, прибыль, маржинальность."""
-    items, _ = await _get_grouped_analytics(Sale.marketplace, from_date, to_date, uow, None, None)
+    items, _ = await _get_grouped_analytics(
+        Sale.marketplace, from_date, to_date, uow, None, None
+    )
     return items
 
 
@@ -94,7 +98,9 @@ async def get_product_analytics_page(
     page_size: int,
     uow: UnitOfWork,
 ) -> dict[str, Any]:
-    items, total = await _get_grouped_analytics(Sale.product_id, from_date, to_date, uow, page, page_size)
+    items, total = await _get_grouped_analytics(
+        Sale.product_id, from_date, to_date, uow, page, page_size, include_product_name=True
+    )
     return {'items': items, 'total': total, 'page': page, 'page_size': page_size}
 
 
@@ -105,6 +111,7 @@ async def _get_grouped_analytics(
     uow: UnitOfWork,
     page: int | None,
     page_size: int | None,
+    include_product_name: bool = False,
 ) -> tuple[list[dict[str, Any]], int]:
     assert uow.session is not None
     sale_costs = (
@@ -115,26 +122,29 @@ async def _get_grouped_analytics(
         .group_by(SaleLotConsumption.sale_id)
         .subquery()
     )
-    is_product_group = group_column is Sale.product_id
-    select_cols = [
-        group_column,
-        func.coalesce(func.sum(Sale.qty * Sale.unit_price), 0).label('revenue'),
-        func.coalesce(func.sum(sale_costs.c.cost), 0).label('cost'),
-    ]
-    if is_product_group:
-        select_cols.insert(1, Product.name.label('product_name'))
-    stmt = select(*select_cols).select_from(Sale).outerjoin(sale_costs, sale_costs.c.sale_id == Sale.id)
-    if is_product_group:
-        stmt = stmt.join(Product, Product.id == Sale.product_id)
-        stmt = stmt.group_by(group_column, Product.name)
-    else:
-        stmt = stmt.group_by(group_column)
+    selected_columns = [group_column]
+    if include_product_name:
+        selected_columns.append(Product.name.label('product_name'))
+    stmt = (
+        select(
+            *selected_columns,
+            func.coalesce(func.sum(Sale.qty * Sale.unit_price), 0).label('revenue'),
+            func.coalesce(func.sum(sale_costs.c.cost), 0).label('cost'),
+        )
+        .select_from(Sale)
+        .outerjoin(sale_costs, sale_costs.c.sale_id == Sale.id)
+        .group_by(group_column)
+    )
+    if include_product_name:
+        stmt = stmt.join(Product, Product.id == Sale.product_id).group_by(Product.name)
     if from_date is not None:
         stmt = stmt.where(Sale.sale_date >= from_date)
     if to_date is not None:
         stmt = stmt.where(Sale.sale_date <= to_date)
 
-    total_result = await uow.session.execute(select(func.count()).select_from(stmt.subquery()))
+    total_result = await uow.session.execute(
+        select(func.count()).select_from(stmt.subquery())
+    )
     total = total_result.scalar_one()
 
     stmt = stmt.order_by(group_column)
@@ -144,22 +154,19 @@ async def _get_grouped_analytics(
 
     items: list[dict[str, Any]] = []
     for row in result.all():
-        if is_product_group:
-            group_value, product_name, revenue, cost = row
-        else:
-            group_value, revenue, cost = row
-            product_name = None
+        group_value = row[0]
+        product_name, revenue, cost = row[1:] if include_product_name else (None, *row[1:])
         profit = revenue - cost
         margin = (profit / revenue * 100) if revenue > 0 else 0.0
-        key = 'product_id' if is_product_group else 'marketplace'
-        item: dict[str, Any] = {
+        key = 'product_id' if group_column is Sale.product_id else 'marketplace'
+        item = {
             key: str(group_value) if key == 'product_id' else group_value,
             'revenue': revenue,
             'cost': cost,
             'profit': profit,
             'margin': round(margin, 2),
         }
-        if product_name is not None:
+        if include_product_name:
             item['product_name'] = product_name
         items.append(item)
     return items, total
@@ -168,15 +175,13 @@ async def _get_grouped_analytics(
 async def get_inventory(uow: UnitOfWork) -> list[dict[str, Any]]:
     """Остатки товара и стоимость остатков по лотам."""
     assert uow.session is not None
-    stmt = (
-        select(
-            InventoryLot.product_id,
-            Product.name.label('product_name'),
-            func.coalesce(func.sum(InventoryLot.qty_remaining), 0).label('qty_remaining'),
-            func.coalesce(func.sum(InventoryLot.qty_remaining * InventoryLot.unit_price), 0).label('cost'),
-        )
-        .join(Product, Product.id == InventoryLot.product_id)
-        .group_by(InventoryLot.product_id, Product.name)
+    stmt = select(
+        InventoryLot.product_id,
+        Product.name.label('product_name'),
+        func.coalesce(func.sum(InventoryLot.qty_remaining), 0).label('qty_remaining'),
+        func.coalesce(func.sum(InventoryLot.qty_remaining * InventoryLot.unit_price), 0).label('cost'),
+    ).join(Product, Product.id == InventoryLot.product_id).group_by(
+        InventoryLot.product_id, Product.name
     )
 
     result = await uow.session.execute(stmt)
