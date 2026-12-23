@@ -45,7 +45,8 @@ ON CONFLICT (external_id) DO NOTHING;
 
 -- Sale lot consumptions (FIFO списания)
 INSERT INTO sale_lot_consumptions (id, sale_id, lot_id, qty, unit_price, cost) VALUES
-    ('30303030-3030-3030-3030-303030303030', 'cccccccc-cccc-cccc-cccc-cccccccccccc', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 2, 1000, 2000),
+    ('30303030-3030-3030-3030-303030303030', 'cccccccc-cccc-cccc-cccc-cccccccccccc', '99999999-9999-9999-9999-999999999999', 1, 800, 800),
+    ('60606060-6060-6060-6060-606060606060', 'cccccccc-cccc-cccc-cccc-cccccccccccc', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 1, 1000, 1000),
     ('40404040-4040-4040-4040-404040404040', 'dddddddd-dddd-dddd-dddd-dddddddddddd', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 1, 1000, 1000),
     ('50505050-5050-5050-5050-505050505050', 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 2, 600, 1200)
 ON CONFLICT (id) DO NOTHING;

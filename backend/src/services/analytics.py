@@ -41,7 +41,7 @@ class AnalyticsService:
     ) -> list[dict[str, Any]]:
         assert self.uow.analytics is not None
         rows, _ = await self.uow.analytics.get_grouped_marketplaces(from_date, to_date)
-        return [self._grouped_item(row[0], row[1], row[2], 'marketplace') for row in rows]
+        return [self._grouped_item(row[0], row[1], row[2], row[3], 'marketplace') for row in rows]
 
     async def get_product_analytics_page(
         self,
@@ -137,9 +137,9 @@ class AnalyticsService:
             {
                 'product_id': str(product_id),
                 'product_name': product_name,
-                **self._grouped_item(product_id, revenue, cost, 'product_id'),
+                **self._grouped_item(product_id, revenue, cost, expenses, 'product_id'),
             }
-            for product_id, product_name, revenue, cost in rows
+            for product_id, product_name, revenue, cost, expenses in rows
         ]
 
     @staticmethod
@@ -147,14 +147,16 @@ class AnalyticsService:
         key: str,
         revenue: int,
         cost: int,
+        expenses: int,
         key_name: str,
     ) -> dict[str, Any]:
-        profit = revenue - cost
+        profit = revenue - cost - expenses
         margin = (profit / revenue * 100) if revenue > 0 else 0.0
         return {
             key_name: str(key) if key_name == 'product_id' else key,
             'revenue': revenue,
             'cost': cost,
+            'expenses': expenses,
             'profit': profit,
             'margin': round(margin, 2),
         }

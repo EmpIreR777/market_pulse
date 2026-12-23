@@ -24,20 +24,24 @@ class AnalyticsRepository:
         cost_stmt = select(func.coalesce(func.sum(SaleLotConsumption.cost), 0)).join(
             Sale, SaleLotConsumption.sale_id == Sale.id
         )
-        expenses_stmt = select(
-            func.coalesce(
-                func.sum(Expense.commission + Expense.logistics + Expense.advertising),
-                0,
+        expenses_stmt = (
+            select(
+                func.coalesce(
+                    func.sum(Expense.commission + Expense.logistics + Expense.advertising),
+                    0,
+                )
             )
+            .select_from(Expense)
+            .join(Sale, Expense.sale_id == Sale.id)
         )
         if from_date is not None:
             revenue_stmt = revenue_stmt.where(Sale.sale_date >= from_date)
             cost_stmt = cost_stmt.where(Sale.sale_date >= from_date)
-            expenses_stmt = expenses_stmt.where(Expense.created_at >= from_date)
+            expenses_stmt = expenses_stmt.where(Sale.sale_date >= from_date)
         if to_date is not None:
             revenue_stmt = revenue_stmt.where(Sale.sale_date <= to_date)
             cost_stmt = cost_stmt.where(Sale.sale_date <= to_date)
-            expenses_stmt = expenses_stmt.where(Expense.created_at <= to_date)
+            expenses_stmt = expenses_stmt.where(Sale.sale_date <= to_date)
 
         revenue = (await self.session.execute(revenue_stmt)).scalar_one()
         cost = (await self.session.execute(cost_stmt)).scalar_one()
@@ -90,6 +94,14 @@ class AnalyticsRepository:
             .group_by(SaleLotConsumption.sale_id)
             .subquery()
         )
+        sale_expenses = (
+            select(
+                Expense.sale_id,
+                func.sum(Expense.commission + Expense.logistics + Expense.advertising).label('expenses'),
+            )
+            .group_by(Expense.sale_id)
+            .subquery()
+        )
         selected_columns: list[Any] = [group_column]
         if include_product_name:
             selected_columns.append(Product.name.label('product_name'))
@@ -98,9 +110,11 @@ class AnalyticsRepository:
                 *selected_columns,
                 func.coalesce(func.sum(Sale.qty * Sale.unit_price), 0).label('revenue'),
                 func.coalesce(func.sum(sale_costs.c.cost), 0).label('cost'),
+                func.coalesce(func.sum(sale_expenses.c.expenses), 0).label('expenses'),
             )
             .select_from(Sale)
             .outerjoin(sale_costs, sale_costs.c.sale_id == Sale.id)
+            .outerjoin(sale_expenses, sale_expenses.c.sale_id == Sale.id)
             .group_by(group_column)
         )
         if include_product_name:

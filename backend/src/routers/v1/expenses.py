@@ -59,16 +59,15 @@ async def list_expenses(
     uow: UnitOfWork = Depends(get_uow_dep),
 ) -> ExpenseList:
     assert uow.expenses is not None
-    result = await uow.expenses.get_multi_paginated(
+    result = await uow.expenses.get_multi_by_sale_period(
         page=page,
         page_size=page_size,
         from_date=from_date,
         to_date=to_date,
-        date_column='created_at',
     )
     return ExpenseList(
         items=[ExpenseResponse.model_validate(item) for item in result['items']],
-        total=result['total'],
-        page=result['page'],
-        page_size=result['page_size'],
+        total=int(result['total']),
+        page=int(result['page']),
+        page_size=int(result['page_size']),
     )

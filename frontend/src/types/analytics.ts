@@ -11,6 +11,7 @@ export interface ProductAnalytics {
   product_name: string;
   revenue: number;
   cost: number;
+  expenses: number;
   profit: number;
   margin: number;
 }
@@ -26,6 +27,7 @@ export interface MarketplaceAnalytics {
   marketplace: string;
   revenue: number;
   cost: number;
+  expenses: number;
   profit: number;
   margin: number;
 }
