@@ -1,0 +1,243 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { Spinner } from '@/components/ui/Spinner';
+import { usePurchases, useCreatePurchase } from '@/hooks/usePurchases';
+import { cn } from '@/lib/utils';
+import { formatDate, formatMoney } from '@/lib/utils';
+import type { PurchaseResponse } from '@/types/purchase';
+
+const COLUMNS = ['Дата', 'Товар', 'Кол-во', 'Цена', 'Сумма', 'external_id'];
+
+interface PurchasesTableProps {
+  from?: string | null;
+  to?: string | null;
+  className?: string;
+}
+
+function shortId(id: string): string {
+  return `${id.slice(0, 8)}…`;
+}
+
+const INITIAL_FORM = {
+  product_id: '',
+  purchase_date: '',
+  qty: '',
+  price: '',
+  external_id: '',
+};
+
+export function PurchasesTable({ from, to, className }: PurchasesTableProps) {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ ...INITIAL_FORM });
+  const [error, setError] = useState<string | null>(null);
+  const { data, isLoading, isError, refetch } = usePurchases(from, to);
+  const { mutate: createPurchase, isPending: isCreating } = useCreatePurchase();
+
+  const items: PurchaseResponse[] = data?.items ?? [];
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    if (
+      !form.product_id.trim() ||
+      !form.purchase_date ||
+      !form.qty.trim() ||
+      !form.price.trim() ||
+      !form.external_id.trim()
+    ) {
+      setError('Заполните все поля');
+      return;
+    }
+    const qty = Number(form.qty);
+    const price = Number(form.price);
+    if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(price) || price <= 0) {
+      setError('Кол-во и цена должны быть больше нуля');
+      return;
+    }
+    try {
+      await createPurchase({
+        product_id: form.product_id.trim(),
+        purchase_date: `${form.purchase_date}T00:00:00`,
+        qty,
+        price,
+        external_id: form.external_id.trim(),
+      });
+      setForm({ ...INITIAL_FORM });
+      setOpen(false);
+      void refetch();
+    } catch (err: unknown) {
+      setError(
+        typeof err === 'object' && err !== null && 'response' in err
+          ? String((err as { response?: { data?: { detail?: string } } }).response?.data?.detail ?? 'Не удалось создать поступление')
+          : 'Не удалось создать поступление',
+      );
+    }
+  };
+
+  return (
+    <section className={cn('overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-brutal', className)}>
+      <div className="border-b-2 border-ink bg-ink text-paper px-4 py-3 flex items-center justify-between">
+        <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
+          Поступления
+        </h2>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" onClick={() => void refetch()}>
+            Обновить
+          </Button>
+          <Button onClick={() => setOpen(true)}>Добавить поступление</Button>
+        </div>
+      </div>
+
+      {isError && (
+        <div className="px-4 pt-3">
+          <p className="rounded-xl border-2 border-ink bg-coral/30 px-3 py-2 text-sm font-bold">
+            Не удалось загрузить поступления
+          </p>
+        </div>
+      )}
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[720px] text-sm">
+          <thead>
+            <tr className="border-b-2 border-ink bg-ink text-paper">
+              {COLUMNS.map((col) => (
+                <th key={col} className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
+                  {col}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {isLoading ? (
+              <tr>
+                <td colSpan={COLUMNS.length} className="py-14 text-center">
+                  <Spinner />
+                </td>
+              </tr>
+            ) : items.length === 0 ? (
+              <tr>
+                <td colSpan={COLUMNS.length} className="py-14">
+                  <div className="flex flex-col items-center gap-3">
+                    <span className="-rotate-2 rounded-lg border-2 border-ink bg-sun px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider shadow-brutal-xs">
+                      без данных
+                    </span>
+                    <p className="font-bold text-ink/50">Поступлений пока нет</p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              items.map((item) => (
+                <tr key={item.id} className="border-b-2 border-ink/10 hover:bg-paper">
+                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                    {formatDate(item.purchase_date)}
+                  </td>
+                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                    {shortId(item.product_id)}
+                  </td>
+                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                    {item.qty}
+                  </td>
+                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                    {formatMoney(item.price)}
+                  </td>
+                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                    {formatMoney(item.qty * item.price)}
+                  </td>
+                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 truncate max-w-[140px]">
+                    {item.external_id}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <Modal open={open} onClose={() => setOpen(false)} title="Новое поступление" className="max-w-md">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          {error && (
+            <p className="rounded-xl border-2 border-ink bg-coral/30 px-3 py-2 text-sm font-bold">
+              {error}
+            </p>
+          )}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="purchase-product" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
+              ID товара
+            </label>
+            <input
+              id="purchase-product"
+              type="text"
+              value={form.product_id}
+              onChange={(e) => setForm({ ...form, product_id: e.target.value })}
+              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="purchase-date" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
+              Дата поступления
+            </label>
+            <input
+              id="purchase-date"
+              type="date"
+              value={form.purchase_date}
+              onChange={(e) => setForm({ ...form, purchase_date: e.target.value })}
+              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="purchase-qty" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
+                Кол-во
+              </label>
+              <input
+                id="purchase-qty"
+                type="number"
+                min="1"
+                value={form.qty}
+                onChange={(e) => setForm({ ...form, qty: e.target.value })}
+                className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="purchase-price" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
+                Цена
+              </label>
+              <input
+                id="purchase-price"
+                type="number"
+                min="1"
+                value={form.price}
+                onChange={(e) => setForm({ ...form, price: e.target.value })}
+                className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+              />
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="purchase-external" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
+              Внешний ID
+            </label>
+            <input
+              id="purchase-external"
+              type="text"
+              value={form.external_id}
+              onChange={(e) => setForm({ ...form, external_id: e.target.value })}
+              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+            />
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+              Отмена
+            </Button>
+            <Button type="submit" loading={isCreating}>
+              Создать поступление
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </section>
+  );
+}

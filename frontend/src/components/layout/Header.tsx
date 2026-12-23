@@ -29,22 +29,22 @@ export function Header() {
           </div>
         </a>
 
-        <div className="flex items-center gap-3">
-          <nav className="flex items-center gap-2">
-            <a
-              href="#files"
-              className="rounded-full border-2 border-transparent px-4 py-1.5 text-sm font-bold transition-all duration-100 hover:border-ink hover:bg-lime hover:shadow-brutal-xs"
-            >
-              Файлы
-            </a>
-            <a
-              href="#alerts"
-              className="rounded-full border-2 border-transparent px-4 py-1.5 text-sm font-bold transition-all duration-100 hover:border-ink hover:bg-sun hover:shadow-brutal-xs"
-            >
-              Алерты
-            </a>
-          </nav>
-        </div>
+          <div className="flex items-center gap-3">
+            <nav className="flex items-center gap-2">
+              <a
+                href="#kpi"
+                className="rounded-full border-2 border-transparent px-4 py-1.5 text-sm font-bold transition-all duration-100 hover:border-ink hover:bg-lime hover:shadow-brutal-xs"
+              >
+                Дашборд
+              </a>
+              <a
+                href="#transactions"
+                className="rounded-full border-2 border-transparent px-4 py-1.5 text-sm font-bold transition-all duration-100 hover:border-ink hover:bg-sun hover:shadow-brutal-xs"
+              >
+                Движения
+              </a>
+            </nav>
+          </div>
       </div>
     </header>
   );
