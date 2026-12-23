@@ -10,6 +10,7 @@ from src.repositories.expenses import ExpenseRepository
 from src.repositories.inventory_lots import InventoryLotRepository
 from src.repositories.products import ProductRepository
 from src.repositories.purchases import PurchaseRepository
+from src.repositories.returns import ReturnRepository
 from src.repositories.sale_lot_consumptions import SaleLotConsumptionRepository
 from src.repositories.sales import SaleRepository
 from src.uow import UnitOfWork
@@ -34,6 +35,7 @@ async def uow(async_session: AsyncSession) -> UnitOfWork:
     uow = UnitOfWork(session_factory=lambda: async_session)
     uow.session = async_session
     uow.purchases = PurchaseRepository(async_session)
+    uow.returns = ReturnRepository(async_session)
     uow.sales = SaleRepository(async_session)
     uow.expenses = ExpenseRepository(async_session)
     uow.inventory_lots = InventoryLotRepository(async_session)

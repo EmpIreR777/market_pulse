@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { useInventory } from '@/hooks/useAnalytics';
 import { cn } from '@/lib/utils';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatQuantity } from '@/lib/utils';
 import type { InventoryItem } from '@/types/analytics';
 
 interface InventoryTableProps {
@@ -33,17 +33,17 @@ export function InventoryTable({ className }: InventoryTableProps) {
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[520px] text-sm">
+        <table className="w-full min-w-[650px] table-fixed text-center text-sm">
           <thead>
             <tr className="border-b-2 border-ink bg-ink text-paper">
-              <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
+              <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
                 Товар
               </th>
-              <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
+              <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
                 Остаток, шт.
               </th>
-              <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                Стоимость остатка
+              <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                Стоимость остатка, ₽
               </th>
             </tr>
           </thead>
@@ -68,24 +68,24 @@ export function InventoryTable({ className }: InventoryTableProps) {
             ) : (
               items.map((item) => (
                 <tr key={item.product_id} className="border-b-2 border-ink/10 hover:bg-paper">
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
-                    `${item.product_id.slice(0, 8)}…`
+                  <td className="break-all px-3 py-3.5 font-mono text-xs font-bold text-ink/75">
+                    {item.product_name}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
-                    {item.qty_remaining}
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                    {formatQuantity(item.qty_remaining)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatMoney(item.cost)}
                   </td>
                 </tr>
               ))
             )}
             <tr className="border-t-2 border-ink bg-ink text-paper">
-              <td className="px-4 py-3.5 font-mono text-xs font-bold uppercase">Итого</td>
-              <td className="px-4 py-3.5 font-mono text-xs font-bold whitespace-nowrap">
-                {items.reduce((sum, item) => sum + item.qty_remaining, 0)}
+              <td className="px-3 py-3.5 font-mono text-xs font-bold uppercase">Итого</td>
+              <td className="px-3 py-3.5 font-mono text-xs font-bold whitespace-nowrap">
+                {formatQuantity(items.reduce((sum, item) => sum + item.qty_remaining, 0))}
               </td>
-              <td className="px-4 py-3.5 font-mono text-xs font-bold whitespace-nowrap">
+              <td className="px-3 py-3.5 font-mono text-xs font-bold whitespace-nowrap">
                 {formatMoney(totalCost)}
               </td>
             </tr>

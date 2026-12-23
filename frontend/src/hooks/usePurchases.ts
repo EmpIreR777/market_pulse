@@ -4,14 +4,19 @@ import { useInvalidateAnalytics } from './useAnalytics';
 import type { PurchaseCreate } from '@/types/purchase';
 
 export const PURCHASES_QUERY_KEYS = {
-  list: (from: string | undefined, to: string | undefined) =>
-    ['purchases', from, to] as const,
+  list: (from: string | undefined, to: string | undefined, page: number) =>
+    ['purchases', from, to, page] as const,
 };
 
-export function usePurchases(from?: string | null, to?: string | null) {
+export function usePurchases(
+  from?: string | null,
+  to?: string | null,
+  page = 1,
+  pageSize = 50,
+) {
   return useQuery({
-    queryKey: PURCHASES_QUERY_KEYS.list(from, to),
-    queryFn: () => purchasesService.list(from, to),
+    queryKey: PURCHASES_QUERY_KEYS.list(from, to, page),
+    queryFn: () => purchasesService.list(from, to, page, pageSize),
     staleTime: 1000 * 30,
   });
 }

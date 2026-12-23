@@ -8,10 +8,18 @@ export interface AnalyticsSummary {
 
 export interface ProductAnalytics {
   product_id: string;
+  product_name: string;
   revenue: number;
   cost: number;
   profit: number;
   margin: number;
+}
+
+export interface ProductAnalyticsPage {
+  items: ProductAnalytics[];
+  total: number;
+  page: number;
+  page_size: number;
 }
 
 export interface MarketplaceAnalytics {
@@ -24,6 +32,7 @@ export interface MarketplaceAnalytics {
 
 export interface InventoryItem {
   product_id: string;
+  product_name: string;
   qty_remaining: number;
   cost: number;
 }

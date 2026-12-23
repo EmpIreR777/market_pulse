@@ -4,17 +4,13 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { useMarketplaces } from '@/hooks/useAnalytics';
+import { useDateFilter } from '@/hooks/useDateFilter';
 import { cn } from '@/lib/utils';
-import { formatDate, formatMoney, formatPercent } from '@/lib/utils';
+import { formatMoney, formatPercent } from '@/lib/utils';
 import type { MarketplaceAnalytics } from '@/types/analytics';
 
-interface MarketplaceAnalyticsProps {
-  from?: string | null;
-  to?: string | null;
-  className?: string;
-}
-
-export function MarketplaceAnalytics({ from, to, className }: MarketplaceAnalyticsProps) {
+export function MarketplaceAnalytics({ className }: { className?: string }) {
+  const { from, to } = useDateFilter();
   const { data, isLoading, isError, refetch } = useMarketplaces(from, to);
   const items: MarketplaceAnalytics[] = data ?? [];
 
@@ -35,23 +31,23 @@ export function MarketplaceAnalytics({ from, to, className }: MarketplaceAnalyti
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] text-sm">
+        <table className="w-full min-w-[700px] table-fixed text-center text-sm">
           <thead>
             <tr className="border-b-2 border-ink bg-ink text-paper">
-              <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
+              <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
                 Площадка
               </th>
-              <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                Выручка
+              <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                Выручка, ₽
               </th>
-              <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                Себестоимость
+              <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                Себестоимость, ₽
               </th>
-              <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                Прибыль
+              <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                Прибыль, ₽
               </th>
-              <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                Маржа
+              <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                Маржа, %
               </th>
             </tr>
           </thead>
@@ -76,19 +72,19 @@ export function MarketplaceAnalytics({ from, to, className }: MarketplaceAnalyti
             ) : (
               items.map((item) => (
                 <tr key={item.marketplace} className="border-b-2 border-ink/10 hover:bg-paper">
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 uppercase tracking-[0.1em]">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 uppercase tracking-[0.1em]">
                     {item.marketplace}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatMoney(item.revenue)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatMoney(item.cost)}
                   </td>
-                  <td className={`px-4 py-3.5 font-mono text-xs font-bold whitespace-nowrap ${item.profit < 0 ? 'text-coral' : ''}`}>
+                  <td className={`px-3 py-3.5 font-mono text-xs font-bold whitespace-nowrap ${item.profit < 0 ? 'text-coral' : ''}`}>
                     {formatMoney(item.profit)}
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td className="px-3 py-3.5">
                     <Badge variant={item.margin >= 0 ? 'success' : 'danger'}>
                       {formatPercent(item.margin)}
                     </Badge>
@@ -101,10 +97,7 @@ export function MarketplaceAnalytics({ from, to, className }: MarketplaceAnalyti
       </div>
 
       {!isLoading && items.length > 0 && (
-        <div className="border-t-2 border-ink/10 px-4 py-3 flex items-center justify-between">
-          <p className="font-mono text-[11px] font-bold uppercase text-ink/60">
-            Исправлено: {formatDate(new Date().toISOString())}
-          </p>
+        <div className="border-t-2 border-ink/10 px-4 py-3 flex justify-end">
           <Button variant="ghost" size="sm" onClick={() => void refetch()}>
             Обновить
           </Button>

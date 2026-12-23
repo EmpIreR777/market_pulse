@@ -5,6 +5,7 @@ import type {
   InventoryItem,
   MarketplaceAnalytics,
   ProductAnalytics,
+  ProductAnalyticsPage,
 } from '@/types/analytics';
 
 export const analyticsService = {
@@ -13,9 +14,11 @@ export const analyticsService = {
       .get<AnalyticsSummary>('/analytics/summary', { params: { from, to } })
       .then((r) => r.data),
 
-  products: (from?: string | null, to?: string | null) =>
+  products: (from?: string | null, to?: string | null, page = 1, pageSize = 10) =>
     apiClient
-      .get<ProductAnalytics[]>('/analytics/products', { params: { from, to } })
+      .get<ProductAnalyticsPage>('/analytics/products', {
+        params: { from, to, page, page_size: pageSize },
+      })
       .then((r) => r.data),
 
   marketplaces: (from?: string | null, to?: string | null) =>

@@ -18,7 +18,15 @@ export function formatSize(size: number): string {
 }
 
 export function formatMoney(value: number): string {
-  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency: 'RUB',
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+export function formatQuantity(value: number): string {
+  return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(value)} шт.`;
 }
 
 export function formatPercent(value: number): string {

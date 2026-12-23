@@ -5,8 +5,8 @@ import type { AnalyticsSummary } from '@/types/analytics';
 export const ANALYTICS_QUERY_KEYS = {
   summary: (from: string | undefined, to: string | undefined) =>
     ['analytics', 'summary', from, to] as const,
-  products: (from: string | undefined, to: string | undefined) =>
-    ['analytics', 'products', from, to] as const,
+  products: (from: string | undefined, to: string | undefined, page: number) =>
+    ['analytics', 'products', from, to, page] as const,
   marketplaces: (from: string | undefined, to: string | undefined) =>
     ['analytics', 'marketplaces', from, to] as const,
   inventory: ['analytics', 'inventory'] as const,
@@ -22,10 +22,15 @@ export function useSummary(from?: string | null, to?: string | null) {
   });
 }
 
-export function useProducts(from?: string | null, to?: string | null) {
+export function useProducts(
+  from?: string | null,
+  to?: string | null,
+  page = 1,
+  pageSize = 10,
+) {
   return useQuery({
-    queryKey: ANALYTICS_QUERY_KEYS.products(from, to),
-    queryFn: () => analyticsService.products(from, to),
+    queryKey: ANALYTICS_QUERY_KEYS.products(from, to, page),
+    queryFn: () => analyticsService.products(from, to, page, pageSize),
     staleTime: 1000 * 30,
   });
 }

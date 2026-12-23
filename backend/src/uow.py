@@ -5,6 +5,7 @@ from src.repositories.expenses import ExpenseRepository
 from src.repositories.inventory_lots import InventoryLotRepository
 from src.repositories.products import ProductRepository
 from src.repositories.purchases import PurchaseRepository
+from src.repositories.returns import ReturnRepository
 from src.repositories.sale_lot_consumptions import SaleLotConsumptionRepository
 from src.repositories.sales import SaleRepository
 
@@ -19,6 +20,7 @@ class UnitOfWork:
         self.session_factory = session_factory
         self.session: AsyncSession | None = None
         self.purchases: PurchaseRepository | None = None
+        self.returns: ReturnRepository | None = None
         self.sales: SaleRepository | None = None
         self.expenses: ExpenseRepository | None = None
         self.inventory_lots: InventoryLotRepository | None = None
@@ -28,6 +30,7 @@ class UnitOfWork:
     async def __aenter__(self) -> UnitOfWork:
         self.session = self.session_factory()
         self.purchases = PurchaseRepository(self.session)
+        self.returns = ReturnRepository(self.session)
         self.sales = SaleRepository(self.session)
         self.expenses = ExpenseRepository(self.session)
         self.inventory_lots = InventoryLotRepository(self.session)

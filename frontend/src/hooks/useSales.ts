@@ -4,14 +4,19 @@ import { useInvalidateAnalytics } from './useAnalytics';
 import type { SaleCreate } from '@/types/sale';
 
 export const SALES_QUERY_KEYS = {
-  list: (from: string | undefined, to: string | undefined) =>
-    ['sales', from, to] as const,
+  list: (from: string | undefined, to: string | undefined, page: number) =>
+    ['sales', from, to, page] as const,
 };
 
-export function useSales(from?: string | null, to?: string | null) {
+export function useSales(
+  from?: string | null,
+  to?: string | null,
+  page = 1,
+  pageSize = 50,
+) {
   return useQuery({
-    queryKey: SALES_QUERY_KEYS.list(from, to),
-    queryFn: () => salesService.list(from, to),
+    queryKey: SALES_QUERY_KEYS.list(from, to, page),
+    queryFn: () => salesService.list(from, to, page, pageSize),
     staleTime: 1000 * 30,
   });
 }

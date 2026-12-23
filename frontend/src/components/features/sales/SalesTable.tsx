@@ -1,27 +1,19 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
+import { Pagination } from '@/components/ui/Pagination';
 import { useSales, useCreateSale } from '@/hooks/useSales';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { useDateFilter } from '@/hooks/useDateFilter';
 import { cn } from '@/lib/utils';
+import { formatDate, formatMoney, formatQuantity } from '@/lib/utils';
 import type { SaleResponse } from '@/types/sale';
 
-const COLUMNS = ['Дата', 'Площадка', 'Товар', 'Кол-во', 'Цена', 'Выручка', 'external_id', ''];
-
-interface SalesTableProps {
-  from?: string | null;
-  to?: string | null;
-  onDetail?: (productId: string) => void;
-  className?: string;
-}
-
-function shortId(id: string): string {
-  return `${id.slice(0, 8)}…`;
-}
+const COLUMNS = ['Дата', 'Площадка', 'ID продажи', 'ID товара', 'Количество, шт.', 'Цена за шт., ₽', 'Выручка, ₽', 'Внешний ID', 'Действия'];
 
 const INITIAL_FORM = {
   product_id: '',
@@ -32,14 +24,22 @@ const INITIAL_FORM = {
   external_id: '',
 };
 
-export function SalesTable({ from, to, onDetail, className }: SalesTableProps) {
+interface SalesTableProps {
+  className?: string;
+}
+
+export function SalesTable({ className }: SalesTableProps) {
+  const { from, to } = useDateFilter();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ ...INITIAL_FORM });
   const [error, setError] = useState<string | null>(null);
-  const { data, isLoading, isError, refetch } = useSales(from, to);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 50;
+  const { data, isLoading, isError, refetch } = useSales(from, to, page, PAGE_SIZE);
   const { mutate: createSale, isPending: isCreating } = useCreateSale();
 
   const items: SaleResponse[] = data?.items ?? [];
+  const totalPages = data?.page_size ? Math.ceil(data.total / data.page_size) : 1;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -72,6 +72,7 @@ export function SalesTable({ from, to, onDetail, className }: SalesTableProps) {
       });
       setForm({ ...INITIAL_FORM });
       setOpen(false);
+      setPage(1);
       void refetch();
     } catch (err: unknown) {
       setError(
@@ -105,11 +106,11 @@ export function SalesTable({ from, to, onDetail, className }: SalesTableProps) {
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[820px] text-sm">
+        <table className="w-full min-w-[1200px] table-fixed text-center text-sm">
           <thead>
             <tr className="border-b-2 border-ink bg-ink text-paper">
               {COLUMNS.map((col) => (
-                <th key={col} className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
+                <th key={col} className="break-words px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
                   {col}
                 </th>
               ))}
@@ -139,14 +140,17 @@ export function SalesTable({ from, to, onDetail, className }: SalesTableProps) {
                   <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatDate(item.sale_date)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 uppercase tracking-[0.1em]">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 uppercase tracking-[0.1em]">
                     {item.marketplace}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
-                    {shortId(item.product_id)}
+                  <td className="break-all px-3 py-3.5 font-mono text-xs font-bold text-ink/75">
+                    {item.id}
+                  </td>
+                  <td className="break-all px-3 py-3.5 font-mono text-xs font-bold text-ink/75">
+                    {item.product_id}
                   </td>
                   <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
-                    {item.qty}
+                    {formatQuantity(item.qty)}
                   </td>
                   <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatMoney(item.unit_price)}
@@ -158,15 +162,25 @@ export function SalesTable({ from, to, onDetail, className }: SalesTableProps) {
                     {item.external_id}
                   </td>
                   <td className="px-4 py-3.5">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onDetail?.(item.product_id)}
-                      title="Детализация продажи"
+                    <Link
+                      href={
+                        from || to
+                          ? `/detail/${item.product_id}?${new URLSearchParams({
+                              ...(from ? { from } : {}),
+                              ...(to ? { to } : {}),
+                            }).toString()}`
+                          : `/detail/${item.product_id}`
+                      }
                     >
-                      Детализация
-                    </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        title="Детализация продажи"
+                      >
+                        Детализация
+                      </Button>
+                    </Link>
                   </td>
                 </tr>
               ))
@@ -174,6 +188,15 @@ export function SalesTable({ from, to, onDetail, className }: SalesTableProps) {
           </tbody>
         </table>
       </div>
+
+      {items.length > 0 && (
+        <div className="border-t-2 border-ink/10 px-4 py-3 flex items-center justify-between">
+          <p className="font-mono text-[11px] font-bold uppercase text-ink/60">
+            Страница {page} из {totalPages}
+          </p>
+          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+        </div>
+      )}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Новая продажа" className="max-w-md">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -221,7 +244,7 @@ export function SalesTable({ from, to, onDetail, className }: SalesTableProps) {
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="sale-qty" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
-                Кол-во
+                Количество, шт.
               </label>
               <input
                 id="sale-qty"
@@ -234,7 +257,7 @@ export function SalesTable({ from, to, onDetail, className }: SalesTableProps) {
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="sale-unit-price" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
-                Цена
+                Цена за шт., ₽
               </label>
               <input
                 id="sale-unit-price"

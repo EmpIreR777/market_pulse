@@ -5,18 +5,14 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
+import { Pagination } from '@/components/ui/Pagination';
 import { usePurchases, useCreatePurchase } from '@/hooks/usePurchases';
+import { useDateFilter } from '@/hooks/useDateFilter';
 import { cn } from '@/lib/utils';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatQuantity } from '@/lib/utils';
 import type { PurchaseResponse } from '@/types/purchase';
 
-const COLUMNS = ['Дата', 'Товар', 'Кол-во', 'Цена', 'Сумма', 'external_id'];
-
-interface PurchasesTableProps {
-  from?: string | null;
-  to?: string | null;
-  className?: string;
-}
+const COLUMNS = ['Дата', 'Товар', 'Количество, шт.', 'Цена за шт., ₽', 'Сумма, ₽', 'Внешний ID'];
 
 function shortId(id: string): string {
   return `${id.slice(0, 8)}…`;
@@ -30,14 +26,18 @@ const INITIAL_FORM = {
   external_id: '',
 };
 
-export function PurchasesTable({ from, to, className }: PurchasesTableProps) {
+export function PurchasesTable({ className }: { className?: string }) {
+  const { from, to } = useDateFilter();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ ...INITIAL_FORM });
   const [error, setError] = useState<string | null>(null);
-  const { data, isLoading, isError, refetch } = usePurchases(from, to);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 50;
+  const { data, isLoading, isError, refetch } = usePurchases(from, to, page, PAGE_SIZE);
   const { mutate: createPurchase, isPending: isCreating } = useCreatePurchase();
 
   const items: PurchaseResponse[] = data?.items ?? [];
+  const totalPages = data?.page_size ? Math.ceil(data.total / data.page_size) : 1;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -68,6 +68,7 @@ export function PurchasesTable({ from, to, className }: PurchasesTableProps) {
       });
       setForm({ ...INITIAL_FORM });
       setOpen(false);
+      setPage(1);
       void refetch();
     } catch (err: unknown) {
       setError(
@@ -101,11 +102,11 @@ export function PurchasesTable({ from, to, className }: PurchasesTableProps) {
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-sm">
+        <table className="w-full min-w-[900px] table-fixed text-center text-sm">
           <thead>
             <tr className="border-b-2 border-ink bg-ink text-paper">
               {COLUMNS.map((col) => (
-                <th key={col} className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
+                <th key={col} className="break-words px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
                   {col}
                 </th>
               ))}
@@ -132,22 +133,22 @@ export function PurchasesTable({ from, to, className }: PurchasesTableProps) {
             ) : (
               items.map((item) => (
                 <tr key={item.id} className="border-b-2 border-ink/10 hover:bg-paper">
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatDate(item.purchase_date)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {shortId(item.product_id)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
-                    {item.qty}
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                    {formatQuantity(item.qty)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatMoney(item.price)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatMoney(item.qty * item.price)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 truncate max-w-[140px]">
+                  <td className="max-w-[140px] truncate px-3 py-3.5 font-mono text-xs font-bold text-ink/75">
                     {item.external_id}
                   </td>
                 </tr>
@@ -156,6 +157,15 @@ export function PurchasesTable({ from, to, className }: PurchasesTableProps) {
           </tbody>
         </table>
       </div>
+
+      {items.length > 0 && (
+        <div className="border-t-2 border-ink/10 px-4 py-3 flex items-center justify-between">
+          <p className="font-mono text-[11px] font-bold uppercase text-ink/60">
+            Страница {page} из {totalPages}
+          </p>
+          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+        </div>
+      )}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Новое поступление" className="max-w-md">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -191,7 +201,7 @@ export function PurchasesTable({ from, to, className }: PurchasesTableProps) {
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="purchase-qty" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
-                Кол-во
+                Количество, шт.
               </label>
               <input
                 id="purchase-qty"
@@ -204,7 +214,7 @@ export function PurchasesTable({ from, to, className }: PurchasesTableProps) {
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="purchase-price" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
-                Цена
+                Цена за шт., ₽
               </label>
               <input
                 id="purchase-price"

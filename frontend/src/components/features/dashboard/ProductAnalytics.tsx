@@ -1,14 +1,19 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Pagination } from '@/components/ui/Pagination';
 import { Spinner } from '@/components/ui/Spinner';
 import { useProducts } from '@/hooks/useAnalytics';
+import { useDateFilter } from '@/hooks/useDateFilter';
 import { cn } from '@/lib/utils';
-import { formatDate, formatMoney, formatPercent } from '@/lib/utils';
+import { formatMoney, formatPercent } from '@/lib/utils';
 import type { ProductAnalytics } from '@/types/analytics';
 
-const COLUMNS: Array<keyof ProductAnalytics | 'product'> = [
+type ProductColumn = 'product' | 'revenue' | 'cost' | 'profit' | 'margin';
+
+const COLUMNS: ProductColumn[] = [
   'product',
   'revenue',
   'cost',
@@ -16,19 +21,26 @@ const COLUMNS: Array<keyof ProductAnalytics | 'product'> = [
   'margin',
 ];
 
-interface ProductAnalyticsProps {
-  from?: string | null;
-  to?: string | null;
-  className?: string;
-}
+const COLUMN_LABELS: Record<ProductColumn, string> = {
+  product: 'Товар',
+  revenue: 'Выручка, ₽',
+  cost: 'Себестоимость, ₽',
+  profit: 'Прибыль, ₽',
+  margin: 'Маржа, %',
+};
 
-function shortId(id: string): string {
-  return `${id.slice(0, 8)}…`;
-}
+const PAGE_SIZE = 10;
 
-export function ProductAnalytics({ from, to, className }: ProductAnalyticsProps) {
-  const { data, isLoading, isError, refetch } = useProducts(from, to);
-  const items: ProductAnalytics[] = data ?? [];
+export function ProductAnalytics({ className }: { className?: string }) {
+  const { from, to } = useDateFilter();
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError, refetch } = useProducts(from, to, page, PAGE_SIZE);
+  const items: ProductAnalytics[] = data?.items ?? [];
+  const totalPages = data?.page_size ? Math.ceil(data.total / data.page_size) : 1;
+
+  useEffect(() => {
+    setPage(1);
+  }, [from, to]);
 
   return (
     <section className={cn('overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-brutal', className)}>
@@ -47,12 +59,12 @@ export function ProductAnalytics({ from, to, className }: ProductAnalyticsProps)
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] text-sm">
+        <table className="w-full min-w-[700px] table-fixed text-center text-sm">
           <thead>
             <tr className="border-b-2 border-ink bg-ink text-paper">
               {COLUMNS.map((col) => (
-                <th key={col} className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                  {col === 'product' ? 'Товар' : col === 'margin' ? 'Маржа' : col.charAt(0).toUpperCase() + col.slice(1)}
+                <th key={col} className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                  {COLUMN_LABELS[col]}
                 </th>
               ))}
             </tr>
@@ -78,19 +90,19 @@ export function ProductAnalytics({ from, to, className }: ProductAnalyticsProps)
             ) : (
               items.map((item) => (
                 <tr key={item.product_id} className="border-b-2 border-ink/10 hover:bg-paper">
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
-                    {shortId(item.product_id)}
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 break-all">
+                    {item.product_name}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatMoney(item.revenue)}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
+                  <td className="px-3 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                     {formatMoney(item.cost)}
                   </td>
-                  <td className={`px-4 py-3.5 font-mono text-xs font-bold whitespace-nowrap ${item.profit < 0 ? 'text-coral' : ''}`}>
+                  <td className={`px-3 py-3.5 font-mono text-xs font-bold whitespace-nowrap ${item.profit < 0 ? 'text-coral' : ''}`}>
                     {formatMoney(item.profit)}
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td className="px-3 py-3.5">
                     <Badge
                       variant={item.margin >= 0 ? 'success' : 'danger'}
                       className="whitespace-nowrap"
@@ -105,14 +117,17 @@ export function ProductAnalytics({ from, to, className }: ProductAnalyticsProps)
         </table>
       </div>
 
-      {!isLoading && items.length > 0 && (
+      {!isLoading && data && data.total > 0 && (
         <div className="border-t-2 border-ink/10 px-4 py-3 flex items-center justify-between">
           <p className="font-mono text-[11px] font-bold uppercase text-ink/60">
-            Исправлено: {formatDate(new Date().toISOString())}
+            Страница {page} из {totalPages}
           </p>
-          <Button variant="ghost" size="sm" onClick={() => void refetch()}>
-            Обновить
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => void refetch()}>
+              Обновить
+            </Button>
+            <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+          </div>
         </div>
       )}
     </section>

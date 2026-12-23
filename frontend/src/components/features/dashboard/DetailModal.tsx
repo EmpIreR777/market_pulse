@@ -7,7 +7,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useDetail } from '@/hooks/useAnalytics';
 import { expensesService } from '@/services/expenses.service';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatQuantity } from '@/lib/utils';
 import type { DetailItem } from '@/types/analytics';
 import type { ExpenseResponse } from '@/types/expense';
 
@@ -15,6 +15,7 @@ interface DetailModalProps {
   open: boolean;
   onClose: () => void;
   productId: string | null;
+  productName: string | null;
   from?: string | null;
   to?: string | null;
 }
@@ -27,7 +28,7 @@ function expensesForSale(expenses: ExpenseResponse[], saleId: string): ExpenseRe
   return expenses.filter((e) => e.sale_id === saleId);
 }
 
-export function DetailModal({ open, onClose, productId, from, to }: DetailModalProps) {
+export function DetailModal({ open, onClose, productId, productName, from, to }: DetailModalProps) {
   const { data, isLoading, isError } = useDetail(productId ?? '', from, to);
   const [expenses, setExpenses] = useState<ExpenseResponse[]>([]);
   const [expensesLoading, setExpensesLoading] = useState(false);
@@ -64,7 +65,9 @@ export function DetailModal({ open, onClose, productId, from, to }: DetailModalP
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
               Товар
             </p>
-            <p className="font-mono text-sm font-bold truncate max-w-xs">{shortId(productId)}</p>
+            <p className="font-mono text-sm font-bold truncate max-w-xs">
+              {productName ?? shortId(productId ?? '')}
+            </p>
           </div>
 
           {isError && (
@@ -74,35 +77,35 @@ export function DetailModal({ open, onClose, productId, from, to }: DetailModalP
           )}
 
           <div className="overflow-x-auto mb-6">
-            <table className="w-full min-w-[700px] text-sm">
+            <table className="w-full min-w-[1100px] table-fixed text-center text-sm">
               <thead>
                 <tr className="border-b-2 border-ink bg-ink text-paper">
-                  <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
+                  <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
                     Продажа
                   </th>
-                  <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
+                  <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
                     Дата
                   </th>
-                  <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                    Кол-во
+                  <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                    Количество, шт.
                   </th>
-                  <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                    Цена
+                  <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                    Цена за шт., ₽
                   </th>
-                  <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                    Выручка
+                  <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                    Выручка, ₽
                   </th>
-                  <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                    Себестоимость
+                  <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                    Себестоимость, ₽
                   </th>
-                  <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                    Прибыль
+                  <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                    Прибыль, ₽
                   </th>
-                  <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                    Расходы
+                  <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                    Расходы, ₽
                   </th>
-                  <th className="px-4 py-3 text-left font-mono text-[11px] font-bold uppercase tracking-[0.15em]">
-                    Чистая прибыль
+                  <th className="px-3 py-3 text-center font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+                    Чистая прибыль, ₽
                   </th>
                 </tr>
               </thead>
@@ -144,7 +147,7 @@ export function DetailModal({ open, onClose, productId, from, to }: DetailModalP
                           {item.sale_date ? formatDate(item.sale_date) : '—'}
                         </td>
                         <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
-                          {item.qty}
+                          {formatQuantity(item.qty)}
                         </td>
                         <td className="px-4 py-3.5 font-mono text-xs font-bold text-ink/75 whitespace-nowrap">
                           {formatMoney(item.unit_price)}
@@ -187,8 +190,6 @@ export function DetailModal({ open, onClose, productId, from, to }: DetailModalP
                   <td className="px-4 py-3.5 font-mono text-xs font-bold whitespace-nowrap">
                     {formatMoney(items.reduce((sum, i) => sum + i.profit, 0) - expenses.reduce((sum, e) => sum + e.commission + e.logistics + e.advertising, 0))}
                   </td>
-                  <td className="px-4 py-3.5" />
-                  <td className="px-4 py-3.5" />
                 </tr>
               </tbody>
             </table>

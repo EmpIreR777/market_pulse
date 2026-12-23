@@ -1,26 +1,50 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Header } from '@/components/layout/Header';
 import { KpiCards } from '@/components/features/dashboard/KpiCards';
 import { DateFilter } from '@/components/features/dashboard/DateFilter';
 import { ProductAnalytics } from '@/components/features/dashboard/ProductAnalytics';
 import { MarketplaceAnalytics } from '@/components/features/dashboard/MarketplaceAnalytics';
-import { PurchasesTable } from '@/components/features/dashboard/PurchasesTable';
-import { SalesTable } from '@/components/features/dashboard/SalesTable';
 import { InventoryTable } from '@/components/features/dashboard/InventoryTable';
-import { DetailModal } from '@/components/features/dashboard/DetailModal';
 import { useSummary, useInventory } from '@/hooks/useAnalytics';
 
-export default function Page() {
-  const [from, setFrom] = useState<string | null>(null);
-  const [to, setTo] = useState<string | null>(null);
+export const dynamic = 'force-dynamic';
+
+function PageContent() {
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
 
-  const { data: summary, isLoading: summaryLoading } = useSummary(from, to);
+  const { data: summary, isLoading: summaryLoading } = useSummary();
   const { data: inventory, isLoading: inventoryLoading } = useInventory();
 
+  return (
+    <>
+      <section id="kpi" className="mt-10 scroll-mt-24">
+        <KpiCards
+          summary={summary ?? null}
+          inventoryCost={inventory?.reduce((sum, item) => sum + item.cost, 0) ?? 0}
+          loading={summaryLoading || inventoryLoading}
+        />
+      </section>
+
+      <Suspense fallback={<div className="mt-8 h-10 animate-pulse bg-paper-deep rounded-xl border-2 border-ink" />}>
+        <DateFilter />
+      </Suspense>
+
+      <div id="analytics" className="mt-10 scroll-mt-24 flex flex-col gap-10">
+        <MarketplaceAnalytics />
+        <ProductAnalytics />
+      </div>
+
+      <section id="transactions" className="mt-10 scroll-mt-24">
+        <InventoryTable />
+      </section>
+    </>
+  );
+}
+
+export default function Page() {
   return (
     <main className="mx-auto max-w-7xl px-6 pb-10 pt-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -35,48 +59,9 @@ export default function Page() {
         </div>
       </div>
 
-      <section id="kpi" className="mt-10 scroll-mt-24">
-        <KpiCards
-          summary={summary ?? null}
-          inventoryCost={inventory?.reduce((sum, item) => sum + item.cost, 0) ?? 0}
-          loading={summaryLoading || inventoryLoading}
-        />
-      </section>
-
-      <DateFilter
-        from={from}
-        to={to}
-        onChange={(nextFrom, nextTo) => {
-          setFrom(nextFrom);
-          setTo(nextTo);
-        }}
-      />
-
-      <div id="analytics" className="mt-10 scroll-mt-24 grid gap-10 lg:grid-cols-2">
-        <ProductAnalytics from={from} to={to} />
-        <MarketplaceAnalytics from={from} to={to} />
-      </div>
-
-      <section id="transactions" className="mt-10 scroll-mt-24">
-        <PurchasesTable from={from} to={to} />
-        <SalesTable
-          from={from}
-          to={to}
-          onDetail={(productId) => {
-            setDetailProductId(productId);
-            setDetailOpen(true);
-          }}
-        />
-        <InventoryTable />
-      </section>
-
-      <DetailModal
-        open={detailOpen}
-        onClose={() => setDetailOpen(false)}
-        productId={detailProductId}
-        from={from}
-        to={to}
-      />
+      <Suspense fallback={<div className="mt-10 h-10 animate-pulse bg-paper-deep rounded-xl border-2 border-ink" />}>
+        <PageContent />
+      </Suspense>
     </main>
   );
 }

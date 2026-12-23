@@ -10,12 +10,13 @@ from src.schemas import (
     InventoryItem,
     MarketplaceAnalytics,
     ProductAnalytics,
+    ProductAnalyticsList,
 )
 from src.services.analytics import (
     get_detail,
     get_inventory,
     get_marketplace_analytics,
-    get_product_analytics,
+    get_product_analytics_page,
     get_summary,
 )
 from src.uow import UnitOfWork
@@ -33,14 +34,21 @@ async def summary(
     return AnalyticsSummary(**data)
 
 
-@router.get('/products', response_model=list[ProductAnalytics])
+@router.get('/products', response_model=ProductAnalyticsList)
 async def products(
     from_date: datetime | None = Query(None, alias='from'),
     to_date: datetime | None = Query(None, alias='to'),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=100),
     uow: UnitOfWork = Depends(get_uow_dep),
-) -> list[ProductAnalytics]:
-    data = await get_product_analytics(from_date, to_date, uow)
-    return [ProductAnalytics(**item) for item in data]
+) -> ProductAnalyticsList:
+    data = await get_product_analytics_page(from_date, to_date, page, page_size, uow)
+    return ProductAnalyticsList(
+        items=[ProductAnalytics(**item) for item in data['items']],
+        total=data['total'],
+        page=data['page'],
+        page_size=data['page_size'],
+    )
 
 
 @router.get('/marketplaces', response_model=list[MarketplaceAnalytics])

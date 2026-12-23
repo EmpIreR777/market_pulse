@@ -6,6 +6,7 @@ from src.services.analytics import (
     get_inventory,
     get_marketplace_analytics,
     get_product_analytics,
+    get_product_analytics_page,
     get_summary,
 )
 from src.services.purchases import create_purchase
@@ -212,6 +213,29 @@ async def test_marketplace_analytics_with_date_filter(uow) -> None:
     assert len(result) == 1
     assert result[0]['marketplace'] == 'wb'
     assert result[0]['revenue'] == 4900
+
+
+async def test_product_analytics_page_returns_only_requested_page(uow) -> None:
+    for index in range(11):
+        product = await uow.products.create(name=f'Page Product {index}')
+        await uow.sales.create(
+            product_id=product.id,
+            marketplace='wb',
+            sale_date=datetime(2024, 1, 2, tzinfo=UTC),
+            qty=1,
+            unit_price=100,
+            external_id=f'page-sale-{index}-{uuid4()}',
+        )
+    await uow.commit()
+
+    first_page = await get_product_analytics_page(None, None, 1, 10, uow)
+    second_page = await get_product_analytics_page(None, None, 2, 10, uow)
+
+    assert len(first_page['items']) == 10
+    assert first_page['total'] == 11
+    assert second_page['page'] == 2
+    assert len(second_page['items']) == 1
+    assert first_page['items'][0]['product_id'] != second_page['items'][0]['product_id']
 
 
 async def test_detail_with_date_filter(uow) -> None:

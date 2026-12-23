@@ -2,34 +2,25 @@
 
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useDateFilter } from '@/hooks/useDateFilter';
 import { cn } from '@/lib/utils';
 
-interface DateFilterProps {
-  from: string | null;
-  to: string | null;
-  onChange: (from: string | null, to: string | null) => void;
-  className?: string;
-}
-
-export function DateFilter({ from, to, onChange, className }: DateFilterProps) {
+export function DateFilter({ className }: { className?: string }) {
+  const { from, to, setDateFilter, clearDateFilter, hasActiveFilter } =
+    useDateFilter();
   const [fromValue, setFromValue] = useState(from ?? '');
   const [toValue, setToValue] = useState(to ?? '');
-  const [dirty, setDirty] = useState(false);
 
   const handleChange = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setDirty(true);
-    onChange(fromValue || null, toValue || null);
+    setDateFilter(fromValue || null, toValue || null);
   };
 
   const handleReset = () => {
     setFromValue('');
     setToValue('');
-    setDirty(false);
-    onChange(null, null);
+    clearDateFilter();
   };
-
-  const active = dirty && (fromValue !== '' || toValue !== '');
 
   return (
     <div className={cn('mt-8', className)}>
@@ -53,9 +44,9 @@ export function DateFilter({ from, to, onChange, className }: DateFilterProps) {
           className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs min-w-[150px]"
         />
         <Button type="submit" size="sm">
-          {active ? 'Применить' : 'Показать'}
+          Применить
         </Button>
-        {active && (
+        {hasActiveFilter && (
           <Button variant="ghost" size="sm" onClick={handleReset}>
             Сбросить
           </Button>
