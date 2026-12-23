@@ -153,11 +153,11 @@ export function ExpensesTable({ className }: { className?: string }) {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {error && <p className="rounded-xl border-2 border-ink bg-coral/30 px-3 py-2 text-sm font-bold">{error}</p>}
           {([
-            ['expense-sale', 'ID продажи', 'sale_id'],
-            ['expense-product', 'ID товара', 'product_id'],
-            ['expense-marketplace', 'Площадка', 'marketplace'],
-            ['expense-external', 'Внешний ID', 'external_id'],
-          ] as const).map(([id, label, key]) => (
+            ['expense-sale', 'ID продажи', 'sale_id', 'например cccccccc-cccc-cccc-cccc-cccccccccccc'],
+            ['expense-product', 'ID товара', 'product_id', 'например 11111111-1111-1111-1111-111111111111'],
+            ['expense-marketplace', 'Площадка', 'marketplace', 'ozon или wb'],
+            ['expense-external', 'Внешний ID', 'external_id', 'например EXP-001'],
+          ] as const).map(([id, label, key, placeholder]) => (
             <div key={id} className="flex flex-col gap-1.5">
               <label htmlFor={id} className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">{label}</label>
               <input
@@ -165,16 +165,17 @@ export function ExpensesTable({ className }: { className?: string }) {
                 type="text"
                 value={form[key]}
                 onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+                placeholder={placeholder}
                 className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none focus:shadow-brutal-xs"
               />
             </div>
           ))}
           <div className="grid grid-cols-3 gap-3">
             {([
-              ['expense-commission', 'Комиссия', 'commission'],
-              ['expense-logistics', 'Логистика', 'logistics'],
-              ['expense-advertising', 'Реклама', 'advertising'],
-            ] as const).map(([id, label, key]) => (
+              ['expense-commission', 'Комиссия', 'commission', 'например 300'],
+              ['expense-logistics', 'Логистика', 'logistics', 'например 100'],
+              ['expense-advertising', 'Реклама', 'advertising', 'например 150'],
+            ] as const).map(([id, label, key, placeholder]) => (
               <div key={id} className="flex flex-col gap-1.5">
                 <label htmlFor={id} className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink/60">{label}</label>
                 <input
@@ -184,6 +185,7 @@ export function ExpensesTable({ className }: { className?: string }) {
                   step="1"
                   value={form[key]}
                   onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+                  placeholder={placeholder}
                   className="min-w-0 rounded-xl border-2 border-ink bg-white px-2 py-2.5 text-sm font-medium outline-none focus:shadow-brutal-xs"
                 />
               </div>

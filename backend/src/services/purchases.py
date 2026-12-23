@@ -3,6 +3,7 @@ from uuid import UUID
 
 from src.core.exceptions import AlreadyExistsError, NotFoundError
 from src.models.purchase import Purchase
+from src.services.fifo import FifoService
 from src.uow import UnitOfWork
 
 
@@ -48,5 +49,6 @@ class PurchaseService:
             purchase_date=purchase_date,
         )
 
+        await FifoService(self.uow).recalculate_fifo_for_product(str(product_uuid))
         await self.uow.commit()
         return purchase

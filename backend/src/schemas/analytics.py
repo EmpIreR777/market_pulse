@@ -17,6 +17,7 @@ class ProductAnalytics(BaseModel):
     product_name: str
     revenue: int
     cost: int
+    expenses: int
     profit: int
     margin: float
 
@@ -32,6 +33,7 @@ class MarketplaceAnalytics(BaseModel):
     marketplace: str
     revenue: int
     cost: int
+    expenses: int
     profit: int
     margin: float
 

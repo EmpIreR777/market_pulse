@@ -179,25 +179,27 @@ export function PurchasesTable({ className }: { className?: string }) {
             <label htmlFor="purchase-product" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
               ID товара
             </label>
-            <input
-              id="purchase-product"
-              type="text"
-              value={form.product_id}
-              onChange={(e) => setForm({ ...form, product_id: e.target.value })}
-              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
-            />
+              <input
+                id="purchase-product"
+                type="text"
+                value={form.product_id}
+                onChange={(e) => setForm({ ...form, product_id: e.target.value })}
+                placeholder="например 11111111-1111-1111-1111-111111111111"
+                className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+              />
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="purchase-date" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
               Дата поступления
             </label>
-            <input
-              id="purchase-date"
-              type="date"
-              value={form.purchase_date}
-              onChange={(e) => setForm({ ...form, purchase_date: e.target.value })}
-              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
-            />
+              <input
+                id="purchase-date"
+                type="date"
+                value={form.purchase_date}
+                onChange={(e) => setForm({ ...form, purchase_date: e.target.value })}
+                placeholder="ГГГГ-ММ-ДД"
+                className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+              />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
@@ -210,6 +212,7 @@ export function PurchasesTable({ className }: { className?: string }) {
                 min="1"
                 value={form.qty}
                 onChange={(e) => setForm({ ...form, qty: e.target.value })}
+                placeholder="например 5"
                 className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
               />
             </div>
@@ -223,6 +226,7 @@ export function PurchasesTable({ className }: { className?: string }) {
                 min="1"
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
+                placeholder="например 800"
                 className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
               />
             </div>
@@ -231,13 +235,14 @@ export function PurchasesTable({ className }: { className?: string }) {
             <label htmlFor="purchase-external" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
               Внешний ID
             </label>
-            <input
-              id="purchase-external"
-              type="text"
-              value={form.external_id}
-              onChange={(e) => setForm({ ...form, external_id: e.target.value })}
-              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
-            />
+              <input
+                id="purchase-external"
+                type="text"
+                value={form.external_id}
+                onChange={(e) => setForm({ ...form, external_id: e.target.value })}
+                placeholder="например PUR-001"
+                className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+              />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
