@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasPath, BaseModel, ConfigDict, Field
 
 
 class ExpenseCreate(BaseModel):
@@ -21,6 +21,7 @@ class ExpenseResponse(BaseModel):
     sale_id: UUID
     marketplace: str
     product_id: UUID
+    product_name: str = Field(validation_alias=AliasPath('product', 'name'))
     commission: int
     logistics: int
     advertising: int
