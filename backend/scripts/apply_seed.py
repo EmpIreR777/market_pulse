@@ -22,10 +22,9 @@ def apply_seed() -> None:
     conn = psycopg2.connect(sync_url)
 
     try:
-        with conn:
-            with conn.cursor() as cur:
-                sql = SEED_PATH.read_text(encoding='utf-8')
-                cur.execute(sql)
+        with conn, conn.cursor() as cur:
+            sql = SEED_PATH.read_text(encoding='utf-8')
+            cur.execute(sql)
         logger.info('✅ Seed применён успешно из %s', SEED_PATH)
     except Exception as e:
         logger.error('❌ Ошибка при применении seed: %s', e)

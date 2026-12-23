@@ -4,6 +4,8 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from src.core.exceptions import AlreadyExistsError, AppError, NotFoundError, ValidationError
+
 logger = logging.getLogger(__name__)
 
 
@@ -13,6 +15,15 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={'detail': exc.errors()},
+    )
+
+
+async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+    """Обработка кастомных исключений приложения -> HTTP-коды."""
+    logger.warning('App error on %s %s: %s', request.method, request.url.path, exc.message)
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={'detail': exc.message},
     )
 
 
@@ -27,7 +38,9 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Подключить глобальные обработчики ошибок к приложению."""
-    # Starlette типизирует add_exception_handler под базовый Exception, а для конкретного
-    # RequestValidationError наш хендлер уже по типу — поэтому точечный ignore с пояснением.
     app.add_exception_handler(RequestValidationError, validation_exception_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(AppError, app_error_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(NotFoundError, app_error_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(AlreadyExistsError, app_error_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(ValidationError, app_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(Exception, unhandled_exception_handler)

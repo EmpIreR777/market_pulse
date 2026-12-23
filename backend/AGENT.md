@@ -39,10 +39,10 @@ src/routers (HTTP) → src/services (бизнес-логика) → src/reposito
 
 ### Роутер
 ```python
-# src/routers/purchases.py
+# src/routers/v1/purchases.py
 from fastapi import APIRouter, Depends
 
-router = APIRouter(prefix='/api/v1/purchases', tags=['purchases'])
+router = APIRouter(prefix='/purchases', tags=['purchases'])
 
 @router.post('/', response_model=PurchaseResponse)
 async def create_purchase(
@@ -51,9 +51,11 @@ async def create_purchase(
 ) -> PurchaseResponse:
     return await service.create_purchase(payload)
 ```
-- Регистрация — `include_router` в `src/app.py`; зависимости (`get_*_service`) — в `src/routers/deps.py`.
+- Регистрация — `include_router` в `src/routers/__init__.py`; `v1` роутеры подключаются с префиксом `/api/v1` в `src/routers/v1/__init__.py`.
+- Health-роутеры (без версии) остаются в `src/routers/`.
+- Зависимости (`get_*_service`) — в `src/routers/deps.py`.
 - Ответы — всегда `response_model` (никаких `dict` из эндпоинтов).
-- Префикс API — `/api/v1`; теги — по домену.
+- Префикс API — `/api/v1` (выставляется на уровне `routers/v1/__init__.py`); теги — по домену.
 
 ### Схемы Pydantic (`src/schemas.py`)
 - Один модуль на все схемы EXPIM.

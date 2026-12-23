@@ -5,8 +5,6 @@ from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import Any
 
-from src.core.config import settings
-
 # Контекст текущей обработки (meeting_id, task_id и пр.). Изолирован в async-задачах,
 # поэтому разные Celery-таски не перетирают поля друг друга.
 # default=None, т.к. мутабельный default {} был бы общим для всех контекстов.

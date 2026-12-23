@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, Numeric, String
+from sqlalchemy import DateTime, ForeignKey, Index, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -25,6 +25,4 @@ class Purchase(TimestampMixin, Base):
 
     product = relationship('Product', lazy='selectin')
 
-    __table_args__ = (
-        Index('ix_purchases_product_id_purchase_date', 'product_id', 'purchase_date'),
-    )
+    __table_args__ = (Index('ix_purchases_product_id_purchase_date', 'product_id', 'purchase_date'),)

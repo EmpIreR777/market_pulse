@@ -1,7 +1,6 @@
 import uuid
-from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String
+from sqlalchemy import ForeignKey, Index, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -32,6 +31,4 @@ class Expense(CreatedMixin, Base):
     sale = relationship('Sale', lazy='selectin')
     product = relationship('Product', lazy='selectin')
 
-    __table_args__ = (
-        Index('ix_expenses_sale_id', 'sale_id'),
-    )
+    __table_args__ = (Index('ix_expenses_sale_id', 'sale_id'),)
