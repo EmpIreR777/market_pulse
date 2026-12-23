@@ -29,7 +29,7 @@
 
 - `alembic revision --autogenerate` → создана `001_init.py`
 - `alembic upgrade head` → применена к БД
-- Все таблицы созданы: products, marketplace_skus, purchases, sales, returns, expenses, inventory_lots, sale_lot_consumptions, users
+- Все таблицы созданы: products, marketplace_skus, purchases, sales, returns, expenses, inventory_lots, sale_lot_consumptions
 - Внешние ключи и уникальные ограничения на месте
 
 ### Ссылка на PR/ветку

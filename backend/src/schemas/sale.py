@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasPath, BaseModel, ConfigDict, Field
 
 
 class SaleCreate(BaseModel):
@@ -18,6 +18,7 @@ class SaleResponse(BaseModel):
 
     id: UUID
     product_id: UUID
+    product_name: str = Field(validation_alias=AliasPath('product', 'name'))
     marketplace: str
     sale_date: datetime
     qty: int

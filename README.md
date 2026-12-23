@@ -13,7 +13,7 @@
 ```
 backend/        # FastAPI бэкенд (src/models, src/schemas, src/repositories, src/services, src/routers, alembic)
 frontend/       # Next.js фронтенд (App Router, React, Tailwind 4)
-docker-compose.dev.yml   # Инфраструктура: db, api, web
+docker-compose.dev.yml   # инфраструктура: db, backend, frontend
 Makefile        # make up / down / logs / clean
 ```
 
@@ -24,6 +24,8 @@ make up          # поднимает db + api + web
 make down        # останавливает сервисы
 make clean       # удаляет volumenы БД
 ```
+
+Фронтенд запускается в режиме Next.js dev server: изменения в `frontend/src` и `frontend/public` подхватываются автоматически. Пересборка образа нужна при изменении зависимостей или Dockerfile.
 
 После `make up`:
 - API: `http://localhost:8000` (префикс `/api/v1`)

@@ -14,10 +14,18 @@ class AnalyticsSummary(BaseModel):
 
 class ProductAnalytics(BaseModel):
     product_id: UUID
+    product_name: str
     revenue: int
     cost: int
     profit: int
     margin: float
+
+
+class ProductAnalyticsList(BaseModel):
+    items: list[ProductAnalytics]
+    total: int
+    page: int
+    page_size: int
 
 
 class MarketplaceAnalytics(BaseModel):
@@ -30,6 +38,7 @@ class MarketplaceAnalytics(BaseModel):
 
 class InventoryItem(BaseModel):
     product_id: UUID
+    product_name: str
     qty_remaining: int
     cost: int
 
@@ -45,4 +54,5 @@ class DetailItem(BaseModel):
 
 
 class DetailResponse(BaseModel):
+    product_name: str | None = None
     items: list[DetailItem]

@@ -7,7 +7,6 @@ from src.models.purchase import Purchase
 from src.models.return_ import Return
 from src.models.sale import Sale
 from src.models.sale_lot_consumption import SaleLotConsumption
-from src.models.user import User, UserRole
 
 __all__ = [
     'Base',
@@ -21,6 +20,4 @@ __all__ = [
     'Sale',
     'SaleLotConsumption',
     'TimestampMixin',
-    'User',
-    'UserRole',
 ]
