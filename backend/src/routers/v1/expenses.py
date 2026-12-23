@@ -53,6 +53,9 @@ async def list_expenses(
     result = await uow.expenses.get_multi_paginated(
         page=page,
         page_size=page_size,
+        from_date=from_date,
+        to_date=to_date,
+        date_column='created_at',
     )
     return ExpenseList(
         items=[ExpenseResponse.model_validate(item) for item in result['items']],

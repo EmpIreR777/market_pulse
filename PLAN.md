@@ -10,7 +10,7 @@
 - [x] **Epic 2 — БД** (ветка `feature/epic-2-db`)
 - [x] **Epic 3 — Бекенд: структура проекта** (ветка `feature/epic-3-backend-structure`)
 - [x] **Epic 4 — FIFO и бизнес-логика** (ветка `feature/epic-4-backend-fifo-tests`)
-- [ ] **Epic 5 — API** (ветка `feature/epic-5-api`)
+- [x] **Epic 5 — API** (ветка `feature/epic-5-api`)
 - [ ] **Epic 6 — Фронтенд** (ветка `feature/epic-6-frontend`)
 - [ ] **Epic 7 — Документация** (ветка `feature/epic-7-docs`)
 - [ ] **Epic 8 — Проверка и упаковка** (ветка `feature/epic-8-verification`)

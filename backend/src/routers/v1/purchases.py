@@ -42,6 +42,9 @@ async def list_purchases(
     result = await uow.purchases.get_multi_paginated(
         page=page,
         page_size=page_size,
+        from_date=from_date,
+        to_date=to_date,
+        date_column='purchase_date',
     )
     return PurchaseList(
         items=[PurchaseResponse.model_validate(item) for item in result['items']],
