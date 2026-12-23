@@ -57,7 +57,7 @@ async def create_purchase(
 - Ответы — всегда `response_model` (никаких `dict` из эндпоинтов).
 - Префикс API — `/api/v1` (выставляется на уровне `routers/v1/__init__.py`); теги — по домену.
 
-### Схемы Pydantic (`src/schemas.py`)
+### Схемы Pydantic (`src/schemas/`)
 - Один модуль на все схемы EXPIM.
 - Именование: `PurchaseCreate`, `PurchaseResponse`, `SaleCreate`, `AnalyticsSummary`, и т.д.
 - Вход — строгая валидация; выход — `response_model`.
@@ -99,8 +99,17 @@ async def create_purchase(
 ## 7. Тестирование (`backend/tests/`)
 
 - Unit — вся бизнес-логика (services, fifo, analytics); внешние API — моки (`unittest.mock`).
-- Integration — PostgreSQL в Docker, фикстуры с откатом транзакции, httpx AsyncClient.
-- Покрытие > 70%. Тест не пишется «на будущее» — пишется под правило, которое легко сломать.
+- Integration — PostgreSQL на localhost:5432, фикстуры с откатом транзакции и очисткой таблиц.
+- Тесты (24 штуки):
+  - `test_fifo.py` (8): single lot, multiple lots, exact stock, zero qty (ValidationError), partial last lot, insufficient stock, inventory after sales, recalculate_fifo_for_product.
+  - `test_purchases.py` (3): create purchase, duplicate external_id (409), product not found (404).
+  - `test_sales.py` (4): create sale + FIFO-списание, duplicate external_id (409), insufficient stock (400), product not found (404).
+  - `test_analytics.py` (10): get_summary, get_product_analytics, get_marketplace_analytics, get_inventory, get_detail — каждый с и без фильтров по датам (from/to).
+- Фикстуры в `tests/conftest.py`:
+  - `async_session` — сессия БД с `engine.dispose()` перед каждым тестом.
+  - `uow` — UnitOfWork поверх тестовой сессии с очисткой таблиц до/после теста.
+  - `test_product`, `test_purchase`, `test_sale` — тестовые данные.
+- Покрытие > 70%. Тест пишется под правило, которое легко сломать.
 
 ## 8. Чек-лист перед завершением задачи
 

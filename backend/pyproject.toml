@@ -108,5 +108,6 @@ exclude = [
     "migrations/",
 ]
 
-[tool.codespell]
-ignore-words-list = "selectin,ot"
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
