@@ -215,36 +215,39 @@ export function SalesTable({ className }: SalesTableProps) {
               ID товара
             </label>
             <input
-              id="sale-product"
-              type="text"
-              value={form.product_id}
-              onChange={(e) => setForm({ ...form, product_id: e.target.value })}
-              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
-            />
+                id="sale-product"
+                type="text"
+                value={form.product_id}
+                onChange={(e) => setForm({ ...form, product_id: e.target.value })}
+                placeholder="например 11111111-1111-1111-1111-111111111111"
+                className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+              />
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="sale-marketplace" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
               Площадка
             </label>
             <input
-              id="sale-marketplace"
-              type="text"
-              value={form.marketplace}
-              onChange={(e) => setForm({ ...form, marketplace: e.target.value })}
-              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
-            />
+                id="sale-marketplace"
+                type="text"
+                value={form.marketplace}
+                onChange={(e) => setForm({ ...form, marketplace: e.target.value })}
+                placeholder="ozon или wb"
+                className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+              />
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="sale-date" className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/60">
               Дата продажи
             </label>
             <input
-              id="sale-date"
-              type="date"
-              value={form.sale_date}
-              onChange={(e) => setForm({ ...form, sale_date: e.target.value })}
-              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
-            />
+                id="sale-date"
+                type="date"
+                value={form.sale_date}
+                onChange={(e) => setForm({ ...form, sale_date: e.target.value })}
+                placeholder="ГГГГ-ММ-ДД"
+                className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+              />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
@@ -257,6 +260,7 @@ export function SalesTable({ className }: SalesTableProps) {
                 min="1"
                 value={form.qty}
                 onChange={(e) => setForm({ ...form, qty: e.target.value })}
+                placeholder="например 2"
                 className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
               />
             </div>
@@ -270,6 +274,7 @@ export function SalesTable({ className }: SalesTableProps) {
                 min="1"
                 value={form.unit_price}
                 onChange={(e) => setForm({ ...form, unit_price: e.target.value })}
+                placeholder="например 1500"
                 className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
               />
             </div>
@@ -279,12 +284,13 @@ export function SalesTable({ className }: SalesTableProps) {
               Внешний ID
             </label>
             <input
-              id="sale-external"
-              type="text"
-              value={form.external_id}
-              onChange={(e) => setForm({ ...form, external_id: e.target.value })}
-              className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
-            />
+                id="sale-external"
+                type="text"
+                value={form.external_id}
+                onChange={(e) => setForm({ ...form, external_id: e.target.value })}
+                placeholder="например SAL-001"
+                className="rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm font-medium outline-none transition-all duration-100 placeholder:text-ink/30 focus:shadow-brutal-xs"
+              />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>

@@ -42,8 +42,7 @@ class SalesService:
         )
         sale.product = product
 
-        consumptions = await self.fifo_service.consume_fifo(product_id, qty)
-        await self.fifo_service.create_sale_lot_consumptions(str(sale.id), consumptions)
+        await self.fifo_service.recalculate_fifo_for_product(product_id)
 
         await self.uow.commit()
         return sale

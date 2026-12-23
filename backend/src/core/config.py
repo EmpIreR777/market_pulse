@@ -4,7 +4,7 @@ from pydantic_core import MultiHostUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent  # <project>/backend/src
-ENV_FILE_PATH = BASE_DIR.parent / '.env'  # <project>/backend/.env
+ENV_FILE_PATH = BASE_DIR.parent.parent / '.env'  # <project>/.env
 
 
 class Settings(BaseSettings):

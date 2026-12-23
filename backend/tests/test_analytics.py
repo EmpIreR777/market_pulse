@@ -104,7 +104,8 @@ async def test_product_analytics(uow) -> None:
     pb = by_product[str(product_b.id)]
     assert pb['revenue'] == 2000
     assert pb['cost'] == 1000
-    assert pb['profit'] == 1000
+    assert pb['expenses'] == 1290
+    assert pb['profit'] == -290
     assert pb['product_name'] == 'Product B'
 
     product_c = await uow.products.get_by_name('Product C')
@@ -269,3 +270,104 @@ async def test_detail_with_date_filter(uow) -> None:
         datetime(2024, 1, 1, tzinfo=UTC),
     )
     assert len(result) == 0
+
+
+async def test_exact_expim_task_data(uow) -> None:
+    """Точные исходные данные задания EXPIM с расчётом по FIFO."""
+    purchase_service = PurchaseService(uow)
+    sales_service = SalesService(uow)
+
+    product_a = await uow.products.create(name='Товар А')
+    await purchase_service.create_purchase(
+        product_id=str(product_a.id),
+        purchase_date=datetime(2025, 12, 1, tzinfo=UTC),
+        qty=1,
+        price=800,
+        external_id='expim-a-purchase-1',
+    )
+    await purchase_service.create_purchase(
+        product_id=str(product_a.id),
+        purchase_date=datetime(2025, 12, 3, tzinfo=UTC),
+        qty=3,
+        price=1000,
+        external_id='expim-a-purchase-2',
+    )
+
+    product_b = await uow.products.create(name='Товар Б')
+    await purchase_service.create_purchase(
+        product_id=str(product_b.id),
+        purchase_date=datetime(2025, 12, 4, tzinfo=UTC),
+        qty=5,
+        price=600,
+        external_id='expim-b-purchase',
+    )
+
+    sale_a_ozon = await sales_service.create_sale(
+        product_id=str(product_a.id),
+        marketplace='ozon',
+        sale_date=datetime(2025, 12, 5, tzinfo=UTC),
+        qty=2,
+        unit_price=1500,
+        external_id='expim-a-sale-ozon',
+    )
+    sale_a_wb = await sales_service.create_sale(
+        product_id=str(product_a.id),
+        marketplace='wb',
+        sale_date=datetime(2025, 12, 6, tzinfo=UTC),
+        qty=1,
+        unit_price=1500,
+        external_id='expim-a-sale-wb',
+    )
+    sale_b = await sales_service.create_sale(
+        product_id=str(product_b.id),
+        marketplace='ozon',
+        sale_date=datetime(2025, 12, 7, tzinfo=UTC),
+        qty=2,
+        unit_price=1200,
+        external_id='expim-b-sale',
+    )
+
+    await uow.expenses.create(
+        sale_id=sale_a_ozon.id,
+        marketplace='ozon',
+        product_id=product_a.id,
+        commission=300,
+        logistics=100,
+        advertising=150,
+        external_id='expim-a-expense-ozon',
+    )
+    await uow.expenses.create(
+        sale_id=sale_a_wb.id,
+        marketplace='wb',
+        product_id=product_a.id,
+        commission=150,
+        logistics=50,
+        advertising=100,
+        external_id='expim-a-expense-wb',
+    )
+    await uow.expenses.create(
+        sale_id=sale_b.id,
+        marketplace='ozon',
+        product_id=product_b.id,
+        commission=240,
+        logistics=120,
+        advertising=80,
+        external_id='expim-b-expense',
+    )
+    await uow.commit()
+
+    summary = await AnalyticsService(uow).get_summary(None, None)
+    assert summary == {
+        'revenue': 6900,
+        'cost': 4000,
+        'expenses': 1290,
+        'profit': 1610,
+        'margin': 23.33,
+    }
+
+    inventory = await AnalyticsService(uow).get_inventory()
+    inventory_by_name = {item['product_name']: item for item in inventory}
+    assert inventory_by_name['Товар А']['qty_remaining'] == 1
+    assert inventory_by_name['Товар А']['cost'] == 1000
+    assert inventory_by_name['Товар Б']['qty_remaining'] == 3
+    assert inventory_by_name['Товар Б']['cost'] == 1800
