@@ -1,9 +1,30 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+interface NavItem {
+  href: string;
+  label: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { href: '/', label: 'Дашборд' },
+  { href: '/purchases', label: 'Поступления' },
+  { href: '/sales', label: 'Продажи' },
+  { href: '/expenses', label: 'Расходы' },
+  { href: '/returns', label: 'Возвраты' },
+  { href: '/inventory', label: 'Остатки' },
+];
+
 export function Header() {
+  const pathname = usePathname();
+
   return (
     <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
+      <div className="mx-auto flex max-w-7xl flex-col items-start gap-3 px-6 py-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Логотип */}
-        <a href="#" className="group flex items-center gap-3">
+        <Link href="/" className="group flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-ink shadow-brutal-xs transition-transform duration-150 group-hover:-rotate-6">
             <svg
               viewBox="0 0 24 24"
@@ -21,30 +42,32 @@ export function Header() {
           </div>
           <div>
             <div className="font-display text-base font-extrabold tracking-tight">
-              File<span className="text-coral">Guard</span>
+              Market<span className="text-coral">_pulse</span>
             </div>
             <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/50">
-              secure file pipeline
+              EXPIM дашборд
             </div>
           </div>
-        </a>
+        </Link>
 
-        <div className="flex items-center gap-3">
-          <nav className="flex items-center gap-2">
-            <a
-              href="#files"
-              className="rounded-full border-2 border-transparent px-4 py-1.5 text-sm font-bold transition-all duration-100 hover:border-ink hover:bg-lime hover:shadow-brutal-xs"
-            >
-              Файлы
-            </a>
-            <a
-              href="#alerts"
-              className="rounded-full border-2 border-transparent px-4 py-1.5 text-sm font-bold transition-all duration-100 hover:border-ink hover:bg-sun hover:shadow-brutal-xs"
-            >
-              Алерты
-            </a>
-          </nav>
-        </div>
+        <nav className="-translate-x-1 flex w-full flex-wrap items-center gap-1 py-1 lg:mr-2 lg:w-auto lg:flex-nowrap">
+          {NAV_ITEMS.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`shrink-0 rounded-full border-2 px-3 py-1.5 text-sm font-bold transition-all duration-100 ${
+                  isActive
+                    ? 'border-ink bg-lime shadow-brutal-xs'
+                    : 'border-transparent hover:border-ink hover:bg-sun hover:shadow-brutal-xs'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </header>
   );

@@ -20,8 +20,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'FileGuard — Управление файлами',
-  description: 'Загрузка, обработка и сканирование файлов',
+  title: 'market_pulse — Дашборд EXPIM',
+  description: 'Дашборд торговых данных: выручка, себестоимость, расходы, прибыль, остатки',
 };
 
 export default function RootLayout({

@@ -1,7 +1,7 @@
 x-backend-common: &backend-common
   image: market_pulse-backend:latest
   env_file:
-    - .env.dev
+    - .env
   volumes:
     - ./backend:/backend
   networks:
@@ -26,7 +26,7 @@ services:
     container_name: market_pulse-db
     ports:
       - "5432:5432"
-    env_file: ".env.dev"
+    env_file: ".env"
     volumes:
       - market_pulse-db-volume:/var/lib/postgresql
     healthcheck:
@@ -41,7 +41,11 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      target: development
     container_name: market_pulse-frontend
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
     ports:
       - "3000:3000"
     networks:
