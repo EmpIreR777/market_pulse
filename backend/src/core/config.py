@@ -34,7 +34,6 @@ class Settings(BaseSettings):
     POSTGRES_DB: str
 
     def build_database_url(self, scheme: str) -> str:
-
         return str(
             MultiHostUrl.build(
                 scheme=scheme,

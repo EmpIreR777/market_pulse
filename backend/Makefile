@@ -31,10 +31,10 @@ pre-commit-install:
 	uv run pre-commit install --install-hooks
 
 lint:
-	uv run pre-commit run --all-files
+	uv run ruff check --fix --config ./pyproject.toml --cache-dir ./backend/.ruff_cache && uv run ruff format --config ./pyproject.toml --cache-dir ./backend/.ruff_cache . && uv run mypy src --cache-dir .mypy_cache
 
 ruff:
-	uv run ruff check --fix --config ./backend/pyproject.toml --cache-dir ./backend/.ruff_cache && uv run ruff format --config ./backend/pyproject.toml --cache-dir ./backend/.ruff_cache .
+	uv run ruff check --fix --config ./pyproject.toml --cache-dir ./backend/.ruff_cache && uv run ruff format --config ./pyproject.toml --cache-dir ./backend/.ruff_cache .
 
 mypy:
 	uv run mypy src --cache-dir .mypy_cache

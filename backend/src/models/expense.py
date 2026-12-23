@@ -31,6 +31,4 @@ class Expense(CreatedMixin, Base):
     sale = relationship('Sale', lazy='selectin')
     product = relationship('Product', lazy='selectin')
 
-    __table_args__ = (
-        Index('ix_expenses_sale_id', 'sale_id'),
-    )
+    __table_args__ = (Index('ix_expenses_sale_id', 'sale_id'),)

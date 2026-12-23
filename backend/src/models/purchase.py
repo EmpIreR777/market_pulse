@@ -25,6 +25,4 @@ class Purchase(TimestampMixin, Base):
 
     product = relationship('Product', lazy='selectin')
 
-    __table_args__ = (
-        Index('ix_purchases_product_id_purchase_date', 'product_id', 'purchase_date'),
-    )
+    __table_args__ = (Index('ix_purchases_product_id_purchase_date', 'product_id', 'purchase_date'),)
