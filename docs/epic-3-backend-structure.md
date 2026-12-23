@@ -60,22 +60,22 @@ backend/src/
 
 ### Задачи
 
-- [ ] 1. `repositories/base.py` — базовый репозиторий с CRUD.
-- [ ] 2. `repositories/*.py` — репозитории по сущностям.
-- [ ] 3. `uow.py` — Unit of Work.
-- [ ] 4. `services/fifo.py` — `consume_fifo`, `recalculate_fifo_for_product`.
-- [ ] 5. `services/purchases.py` — добавление поступления.
-- [ ] 6. `services/sales.py` — добавление продажи.
-- [ ] 7. `services/analytics.py` — 5 методов аналитики.
-- [ ] 8. `schemas/` — Pydantic-схемы для всех эндпоинтов (файлы по сущностям).
-- [ ] 9. `routers/v1/*.py` — эндпоинты v1, вызывают сервисы через UoW.
+- [x] 1. `repositories/base.py` — базовый репозиторий с CRUD.
+- [x] 2. `repositories/*.py` — репозитории по сущностям.
+- [x] 3. `uow.py` — Unit of Work.
+- [x] 4. `services/fifo.py` — `consume_fifo`, `recalculate_fifo_for_product`.
+- [x] 5. `services/purchases.py` — добавление поступления.
+- [x] 6. `services/sales.py` — добавление продажи.
+- [x] 7. `services/analytics.py` — 5 методов аналитики.
+- [x] 8. `schemas/` — Pydantic-схемы для всех эндпоинтов (файлы по сущностям).
+- [x] 9. `routers/v1/*.py` — эндпоинты v1, вызывают сервисы через UoW.
 
 ### Критерии готовности
 
-- [ ] Слои соблюдены (routers → services → repositories), дубли устранены.
-- [ ] Схемы Pydantic на входе/выходе, `response_model` указан.
-- [ ] `make lint` && `make mypy` && `uv run pytest` — зелёные.
+- [x] Слои соблюдены (routers → services → repositories), дубли устранены.
+- [x] Схемы Pydantic на входе/выходе, `response_model` указан.
+- [x] `make lint` && `make mypy` && `uv run pytest` — зелёные.
 
 ### Ссылка на PR/ветку
 
-—
+`feature/epic-4-backend-fifo-tests` (эпик 3+4 выполнены вместе на этой ветке)

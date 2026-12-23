@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.core.db import async_session_factory
 from src.repositories.expenses import ExpenseRepository
 from src.repositories.inventory_lots import InventoryLotRepository
+from src.repositories.products import ProductRepository
 from src.repositories.purchases import PurchaseRepository
 from src.repositories.sale_lot_consumptions import SaleLotConsumptionRepository
 from src.repositories.sales import SaleRepository
@@ -22,6 +23,7 @@ class UnitOfWork:
         self.expenses: ExpenseRepository | None = None
         self.inventory_lots: InventoryLotRepository | None = None
         self.sale_lot_consumptions: SaleLotConsumptionRepository | None = None
+        self.products: ProductRepository | None = None
 
     async def __aenter__(self) -> UnitOfWork:
         self.session = self.session_factory()
@@ -30,6 +32,7 @@ class UnitOfWork:
         self.expenses = ExpenseRepository(self.session)
         self.inventory_lots = InventoryLotRepository(self.session)
         self.sale_lot_consumptions = SaleLotConsumptionRepository(self.session)
+        self.products = ProductRepository(self.session)
         return self
 
     async def __aexit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
